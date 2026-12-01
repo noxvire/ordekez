@@ -89,7 +89,7 @@ function tuval(w, h, f, mip = false) { const c = document.createElement('canvas'
 
 /* ============ ARAZİ: düz şehir, güneyde deniz ============ */
 const KIYI = 240; // z: rıhtım kenarı
-function H(x, z) { if (z > KIYI) return 1.4 - Math.min(5.4, (z - KIYI) * 2.5); let h = 1.4; const yan = Math.abs(x); if (yan > 215) h += (yan - 215) * .35 * sst(215, 330, yan) + NZ.noise(x * .02, z * .02, 3) * 6 * sst(215, 300, yan); if (z < -250) h += (-250 - z) * .4 + NZ.noise(x * .02, z * .02, 5) * 4 * sst(-250, -280, z); return h; }
+function H(x, z) { if (z > KIYI) return 1.4 - Math.min(5.4, (z - KIYI) * 2.5); let h = 1.4; const yan = Math.abs(x); if (yan > 452) h += (yan - 452) * .35 * sst(452, 540, yan) + NZ.noise(x * .02, z * .02, 3) * 6 * sst(452, 520, yan); if (z < -334) h += (-334 - z) * .4 + NZ.noise(x * .02, z * .02, 5) * 4 * sst(-334, -360, z); return h; }
 /* ============ YOLLAR (eğri ağ: bulvarlar, caddeler, dar sokaklar) ============ */
 const YOLLAR = [], SEGG = new Map(), SG = 16;
 function yolEkle(ad, g, kontrol, opt = {}) { const cu = new THREE.CatmullRomCurve3(kontrol.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', .5); const L = cu.getLength(), n = Math.max(2, Math.ceil(L / 4)), pts = cu.getSpacedPoints(n).map(v => [v.x, v.z]);
@@ -634,7 +634,7 @@ function hareket(dt) { const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), r = 
   let nx = P.x + vx * dt, nz = P.z + vz * dt; const [cx, cz] = carp(nx, nz, P.bis ? .45 : .32, P.y - H(nx, nz) + .2);
   if (P.bis && Math.hypot(cx, cz) > .02) { const nL = Math.hypot(cx, cz), nxn = cx / nL, nzn = cz / nL, dik = Math.abs((vx * nxn + vz * nzn)) ; if (dik > 4 && carpT <= 0) { carpT = .6; noise(.15, 300, 1, .1); toast('💥 Bam!'); sarsinti(dik); } BIS.hiz *= Math.max(.3, 1 - dik / 14); }
   nx += cx; nz += cz;
-  if (H(nx, nz) < .6 || nz > KIYI + 45 || Math.abs(nx) > 300 || nz < -320) { nx = P.x; nz = P.z; BIS.hiz = 0; } P.x = nx; P.z = nz;
+  if (H(nx, nz) < .6 || nz > KIYI + 45 || Math.abs(nx) > 446 || nz < -326) { nx = P.x; nz = P.z; BIS.hiz = 0; } P.x = nx; P.z = nz;
   const g = H(P.x, P.z); if (P.on && P.y - g < .6 && P.vy <= 0) { P.y = g; P.vy = 0; } else { P.vy -= 18 * dt; P.y += P.vy * dt; if (P.y <= g) { P.y = g; P.vy = 0; P.on = true; } else P.on = false; }
   const hz = Math.hypot(vx, vz); if (hz > .5 && P.on && !P.bis) { adimT -= dt * hz; if (adimT <= 0) { adimT = 1.6; SES.adim(); } }
   if (P.bis) { BIS.x = P.x; BIS.z = P.z; } }
