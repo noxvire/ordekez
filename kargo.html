@@ -466,7 +466,7 @@ function kilit() { if (!playing) return; try { const q = cv.requestPointerLock({
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === cv; if (locked) { lockT = performance.now(); $('tik').style.display = 'none'; $('pause').style.display = 'none'; DUR = false; } else { for (const k in keys) keys[k] = false; if (playing && !DLG.acik && !PCACIK && !HARITA) { $('pause').style.display = 'flex'; DUR = true; } } });
 cv.addEventListener('click', () => { audio(); if (DLG.acik) return; if (playing && !locked && !PCACIK) { if (HARITA) haritaKapa(); kilit(); } }); $('tik').onclick = () => kilit();
 let lmx = 0, lmy = 0; addEventListener('mousemove', e => { if (!locked || performance.now() - lockT < 120) return; const mx = e.movementX, my = e.movementY; if (Math.abs(mx) > 400 || Math.abs(my) > 400 || (Math.abs(mx) > 120 && Math.abs(mx) > Math.abs(lmx) * 6 + 80)) { lmx = 0; lmy = 0; return; } lmx = mx; lmy = my; const k = .0021 * SET.sens; if (P.bis) { BAK = Math.max(-1.7, Math.min(1.7, BAK - mx * k)); bakT = 1.2; } else P.yaw -= mx * k; P.pitch = Math.max(-1.45, Math.min(1.35, P.pitch - my * k)); });
-addEventListener('keydown', e => { if (!playing) return; if (DLG.acik) { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); dlgIlerle(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') dlgSec(-1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') dlgSec(1); return; } if (PCACIK) { if (e.code === 'Escape' || e.code === 'KeyE') pcKapa(); return; } if (e.code === 'KeyM') { HARITA ? haritaKapa() : haritaAc(); return; } if (HARITA) { if (e.code === 'Escape') haritaKapa(); return; } keys[e.code] = true; if (e.code === 'KeyE') etkiles(); if (e.code === 'KeyQ') koliBirak(); if (e.code === 'KeyR' && P.bis) { if (!ST.yk.radyo) toast('📻 Radyo yok — bilgisayardan alabilirsin'); else { RADYO = !RADYO; toast(RADYO ? '📻 Radyo açık' : '📻 Radyo kapalı'); } } if (e.code === 'KeyL' && P.bis) { if (!ST.yk.far) toast('🔦 Far yok — bilgisayardan alabilirsin'); else { FARACIK = !FARACIK; SES.cik(); } } if (e.code === 'Space' && P.on && !P.bis) { P.vy = 5.2; P.on = false; } });
+addEventListener('keydown', e => { if (!playing) return; if (DLG.acik) { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); dlgIlerle(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') dlgSec(-1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') dlgSec(1); return; } if (PCACIK) { if (e.code === 'Escape' || e.code === 'KeyE') pcKapa(); return; } if (e.code === 'KeyM') { HARITA ? haritaKapa() : haritaAc(); return; } if (HARITA) { if (e.code === 'Escape') haritaKapa(); return; } keys[e.code] = true; if (e.code === 'KeyE') etkiles(); if (e.code === 'KeyQ') koliBirak(); if (e.code === 'KeyL' && P.bis && ST.yk.far) { FARACIK = !FARACIK; SES.cik(); } if (e.code === 'Space' && P.on && !P.bis) { P.vy = 5.2; P.on = false; } });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('mousedown', e => { if (e.button === 0 && DLG.acik && !e.target.closest('.sec div')) { e.preventDefault(); dlgIlerle(); } });
 $('bDevam').onclick = () => { $('pause').style.display = 'none'; kilit(); }; $('bCik').onclick = () => { kaydet(); location.href = './'; };
@@ -563,7 +563,6 @@ const YUKS = [
   { k: 'fren', ad: 'Disk fren', y: 'Daha kısa mesafede durursun (S / Boşluk)', fiyat: [110, 240], d: l => l ? `+%${l * 45} fren` : 'Standart' },
   { k: 'amort', ad: 'Amortisör', y: 'Kırılacak koliler daha az hasar alır', fiyat: [140, 320], d: l => `-%${l * 35} hasar` },
   { k: 'far', ad: 'Bisiklet farı', y: 'Karanlık sokakları aydınlatır (L ile aç/kapa)', fiyat: [90], d: l => l ? 'Takılı' : 'Yok' },
-  { k: 'radyo', ad: 'Cep radyosu', y: 'Bisikletteyken müzik (R ile aç/kapa)', fiyat: [60], d: l => l ? 'Var' : 'Yok' },
   { k: 'termos', ad: 'Termos çay', y: 'Koşarken enerji yavaş biter', fiyat: [80], d: l => l ? 'Var' : 'Yok' },
 ];
 let PCSEK = 'bugun';
@@ -594,9 +593,6 @@ function haritaCiz() { const c = $('haritaC'), g = c.getContext('2d'), W = c.wid
   ST.yuk.forEach((k, i) => { const a = adresi(k), [x, y] = T(a.x, a.z); g.fillStyle = '#ff5a4a'; g.fillRect(x - 5, y - 5, 10, 10); g.fillStyle = '#fff'; g.fillText(`${i + 1}. ${a.sokak} ${a.no}`, x, y - 9); });
   { const [x, y] = T(BIS.x, BIS.z); if (!P.bis) { g.fillStyle = '#5ad8ff'; g.fillRect(x - 3, y - 3, 6, 6); } }
   const [px, py] = T(P.x, P.z); g.save(); g.translate(px, py); g.rotate(-P.yaw); g.fillStyle = '#f4ead8'; g.beginPath(); g.moveTo(0, -9); g.lineTo(7, 7); g.lineTo(-7, 7); g.closePath(); g.fill(); g.restore(); }
-// ---- radyo (sentez lo-fi döngü) ----
-let RADYO = false, radyoT = 0, radyoAdim = 0; const AKOR = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 207.7, 246.9]];
-function radyoCal(dt) { if (!RADYO || !P.bis) return; radyoT -= dt; if (radyoT > 0) return; radyoT = .3; const a = AKOR[(radyoAdim >> 3) % 4]; if (radyoAdim % 8 === 0) a.forEach(f => tone(f, 2.2, 'triangle', .012)); if (radyoAdim % 8 === 0 || radyoAdim % 8 === 5) tone(a[0] / 2, .5, 'sine', .03); if (radyoAdim % 2 === 1) noise(.05, 7000, 1, .012, 'highpass'); if (radyoAdim % 4 === 2) noise(.12, 1800, 1, .02); if (radyoAdim % 8 === 3 || radyoAdim % 8 === 6) tone(a[(radyoAdim / 3 | 0) % 3] * 2, .3, 'sine', .01); radyoAdim++; }
 /* ============ ETKİLEŞİM ============ */
 let HEDEF = null;
 function hedefBul() { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let best = null, bs = 1e9; const bak = (o, x, z, r = 2.6) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > r) return; const dot = (dx * fx + dz * fz) / (d || 1); if (dot < .5 && d > 1) return; const s = d - dot; if (s < bs) { bs = s; best = o; } };
@@ -607,7 +603,7 @@ function hedefBul() { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let be
   if (ST.yuk.length && !P.bis) for (const a of ADRES) if (Math.abs(a.x - P.x) < 3 && Math.abs(a.z - P.z) < 3) bak({ tip: 'kapi', a }, a.x, a.z, 2.6);
   HEDEF = best; }
 function etkiles() { if (P.bis) { inBis(); return; } const h = HEDEF; if (!h) return;
-  if (h.tip === 'bis') { P.bis = true; BIS.hiz = 0; P.yaw = BIS.yaw; GIDON.visible = true; BIS.g.visible = false; BAK = 0; EGIL = 0; ELKOLI(); toast('🚲 W hızlan · S / Boşluk fren · A/D dön · E in' + (ST.yk.far ? ' · L far' : '') + (ST.yk.radyo ? ' · R radyo' : '')); return; }
+  if (h.tip === 'bis') { P.bis = true; BIS.hiz = 0; P.yaw = BIS.yaw; GIDON.visible = true; BIS.g.visible = false; BAK = 0; EGIL = 0; ELKOLI(); toast('🚲 W hızlan · S / Boşluk fren · A/D dön · E in' + (ST.yk.far ? ' · L far' : '')); return; }
   if (h.tip === 'kedi') { SES.miyav(); toast(['Miyav.', 'Mrrrr…', 'Kedi seni umursamıyor.', 'Kedi göz kırptı. Galiba seviyor.'][Math.random() * 4 | 0]); return; }
   if (h.tip === 'koli') { koliAl(h.k); return; }
   if (h.tip === 'pc') { pcAc(); return; }
@@ -664,7 +660,7 @@ setInterval(kaydet, 10000); addEventListener('beforeunload', kaydet);
 /* ============ DÖNGÜ ============ */
 const clock = new THREE.Clock(); let kucukT = 0, kucukT2 = 0, isikT = 0, golgeN = 0;
 function dongu() { requestAnimationFrame(dongu); const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-  if (playing && !DUR && !DLG.acik && !PCACIK) { if (!HARITA) hareket(dt); radyoCal(dt); }
+  if (playing && !DUR && !DLG.acik && !PCACIK) { if (!HARITA) hareket(dt); }
   if (playing) kamera(); dlgCiz(dt);
   if (BIS.g) { if (!P.bis) { BIS.g.position.set(BIS.x, H(BIS.x, BIS.z), BIS.z); BIS.g.rotation.y = BIS.yaw; } BIS.g.userData.on.rotation.x = BIS.g.userData.ar.rotation.x = BIS.pedal * 3; }
   // lambalar: en yakın NL tanesine gerçek ışık
