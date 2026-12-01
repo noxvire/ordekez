@@ -98,6 +98,13 @@ function yolEkle(ad, g, kontrol, opt = {}) { const cu = new THREE.CatmullRomCurv
 // en yakın yol: { d: kenardan uzaklık (asfalt içinde negatif), yol, t (0..1 segment), i, nx,nz (yol normali), side }
 function yolSorgu(x, z, haric) { const l = SEGG.get(Math.floor(x / SG) + ',' + Math.floor(z / SG)); let best = null; if (!l) return null; for (const [y, i] of l) { if (y === haric) continue; const [ax, az] = y.pts[i], [bx, bz] = y.pts[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1; let t = ((x - ax) * dx + (z - az) * dz) / L2; t = Math.max(0, Math.min(1, t)); const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz) - y.g / 2; if (!best || d < best.d) { const L = Math.sqrt(L2); best = { d, yol: y, i, t, nx: -dz / L, nz: dx / L, side: Math.sign((x - px) * (-dz) + (z - pz) * dx) || 1 }; } } return best; }
 const KALDIRIM = 3.4;
+function segIndeksle() { SEGG.clear(); for (const y of YOLLAR) { y.kum = [0]; for (let i = 1; i < y.pts.length; i++) y.kum.push(y.kum[i - 1] + Math.hypot(y.pts[i][0] - y.pts[i - 1][0], y.pts[i][1] - y.pts[i - 1][1])); y.L = y.kum[y.kum.length - 1];
+  for (let i = 0; i < y.pts.length - 1; i++) { const [ax, az] = y.pts[i], [bx, bz] = y.pts[i + 1], r = y.g / 2 + 6; for (let cx = Math.floor((Math.min(ax, bx) - r) / SG); cx <= Math.floor((Math.max(ax, bx) + r) / SG); cx++) for (let cz = Math.floor((Math.min(az, bz) - r) / SG); cz <= Math.floor((Math.max(az, bz) + r) / SG); cz++) { const k = cx + ',' + cz; let l = SEGG.get(k); if (!l) SEGG.set(k, l = []); l.push([y, i]); } } } }
+// açıkta kalan yol uçlarını en yakın yola bağla (çıkmaz sokak kalmasın)
+function yollariBirlestir() { for (let tur = 0; tur < 2; tur++) { for (const y of YOLLAR) for (const uc of [0, 1]) { const p = uc ? y.pts[y.pts.length - 1] : y.pts[0]; if (Math.abs(p[0]) > 432 || p[1] < -312 || p[1] > 216) continue; const q = yolSorgu(p[0], p[1], y); if (q && q.d < -.5) continue;
+    let en = null, ed = 1e9; for (const o of YOLLAR) { if (o === y) continue; for (const op of o.pts) { const d = Math.hypot(op[0] - p[0], op[1] - p[1]); if (d < ed) { ed = d; en = [op, o]; } } } if (!en || ed > 140) continue;
+    const [hx, hz] = en[0], n = Math.ceil(ed / 4), yeni = []; for (let i = 1; i <= n; i++) yeni.push([p[0] + (hx - p[0]) * i / n, p[1] + (hz - p[1]) * i / n]); if (uc) y.pts.push(...yeni); else y.pts.unshift(...yeni.reverse()); }
+  segIndeksle(); } }
 function yollariKur() {
   yolEkle('Sanayi Caddesi', 13, [[-440, -196], [-200, -196], [0, -196], [200, -196], [440, -196]]);
   yolEkle('Lojistik Caddesi', 12, [[-440, -300], [-150, -296], [150, -304], [440, -300]]);
@@ -378,7 +385,7 @@ function araba(x, z, ry, renk, sabit = true, R = Math.random) { // düşük poli
 const ARABA_RENK = ['#c8382a', '#2a5a9a', '#e8e8e8', '#2a2a2a', '#d8b83a', '#3a7a4a', '#8a8a92', '#e8a030', '#6a2a6a', '#a8c8e8'];
 function yolNokta(y, s) { s = Math.max(0, Math.min(y.L - .01, s)); let i = 0, lo = 0, hi = y.kum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (y.kum[m] <= s) lo = m; else hi = m; } i = lo; const t = (s - y.kum[i]) / ((y.kum[i + 1] - y.kum[i]) || 1), [ax, az] = y.pts[i], [bx, bz] = y.pts[i + 1], L = Math.hypot(bx - ax, bz - az) || 1; return { x: ax + (bx - ax) * t, z: az + (bz - az) * t, tx: (bx - ax) / L, tz: (bz - az) / L }; }
 function sehirKur(ilerle) { const R = mulberry(2026);
-  yollariKur();
+  yollariKur(); yollariBirlestir();
   // zemin (semtlere göre renk)
   const S = 1100, SZ = 760, x0 = -550, z0 = -440; const g = new THREE.PlaneGeometry(S, SZ, 220, 152).rotateX(-Math.PI / 2); const P = g.attributes.position, col = [], uv = g.attributes.uv;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i) + x0 + S / 2, z = P.getZ(i) + z0 + SZ / 2; P.setXYZ(i, x, H(x, z), z); uv.setXY(i, x / 2.4, z / 2.4); let c; const n = NZ.noise(x * .05, z * .05, 4) * .05;
