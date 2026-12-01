@@ -26,12 +26,19 @@ canvas#oyun{display:block;width:100vw;height:100vh;image-rendering:pixelated;ima
 .ay{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:20px}.ay input{flex:1}.ay select{font:20px 'Pixelify Sans'}
 #tik{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:none;font-size:24px;padding:12px 20px;cursor:pointer}
 #isaret{position:fixed;z-index:4;pointer-events:none;display:none;font-size:26px;text-shadow:2px 2px 0 #000;transform:translate(-50%,-100%);text-align:center;color:#ffd36a}
+#pc{position:fixed;inset:0;z-index:28;display:none;align-items:center;justify-content:center;background:rgba(6,4,14,.6)}.pcw{width:min(720px,94vw);min-height:440px;max-height:92vh;overflow:auto;background:#1a2a3a;border:4px solid #c8c0b0;box-shadow:0 0 0 4px #0a0812,12px 12px 0 rgba(0,0,0,.5);font-size:20px;color:#c8ffd8;text-shadow:0 0 6px rgba(120,255,170,.35)}
+.pcbar{background:#c8c0b0;color:#1a1428;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700}.pcbar span{margin-left:auto;margin-right:14px}.pcbar b{cursor:pointer;padding:0 6px;background:#d84a3a;color:#fff}
+.pctab{display:flex;gap:6px;padding:10px 12px 0}.pctab button,.pcu button,.pcbig{font:600 18px 'Pixelify Sans';padding:6px 12px;background:#2a4a5a;color:#c8ffd8;border:2px solid #6ad8a0;cursor:pointer}.pctab button.on{background:#6ad8a0;color:#0a1a14}
+.pcic{padding:14px 16px}.pcic p{margin:4px 0}.pcic .kk{opacity:.85;font-size:17px}.pcu{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #3a5a6a}.pcu div{flex:1}.pcu span{font-size:15px;opacity:.75}.pcu small{color:#ffd36a}.pcu em{font-style:normal;opacity:.7}.pcu button:disabled,.pcbig:disabled{opacity:.4;cursor:default}.pcbig{display:block;margin:16px auto 0;font-size:24px;padding:10px 24px;background:#ffd36a;color:#1a1428;border-color:#1a1428}
+.rapor{font-size:21px;white-space:pre}
+#harita{position:fixed;inset:0;z-index:27;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(6,4,14,.85)}#harita canvas{max-width:94vw;max-height:86vh;border:4px solid #c8c0b0;image-rendering:pixelated}#harita .hk{margin-top:8px;font-size:18px;opacity:.7}
+#kararti{position:fixed;inset:0;z-index:35;background:#000;opacity:0;pointer-events:none;transition:opacity .8s}
 #isaret small{display:block;font-size:15px;color:#f4ead8}
 </style></head><body>
 <canvas id="oyun"></canvas>
 <div id="menu"><div class="box"><h1>ÖRDEKEZ KARGO</h1><h2>KURYE HAYATI</h2>
   <button class="btn" id="bBasla">▶ BAŞLA</button><button class="btn alt" id="bYeni" style="display:none">YENİ OYUN</button><button class="btn alt" onclick="location.href='./'">← SİTEYE DÖN</button>
-  <p>WASD yürü · Shift koş · Fare bak · E etkileşim · Esc menü</p></div></div>
+  <p>WASD yürü · Shift koş · Fare bak · E etkileşim · M harita · Esc menü</p></div></div>
 <div id="yukle"><div>Şehir kuruluyor…</div><div class="bar"><div></div></div></div>
 <div class="kut" id="stat"><div class="r">₺ <span id="tPara">0</span><span style="margin-left:auto">SV.<span id="tSv">1</span></span></div><div class="r" style="font-size:16px">ENERJİ<div class="bar"><div id="bEn"></div></div></div></div>
 <div class="kut" id="mini"><canvas id="miniC" width="170" height="170"></canvas></div>
@@ -40,6 +47,7 @@ canvas#oyun{display:block;width:100vw;height:100vh;image-rendering:pixelated;ima
 <div class="kut" id="hint"></div><div id="cross"></div>
 <div class="kut" id="dlg"><div class="ad"></div><div class="tx"></div><div class="sec"></div><div class="dv">▼</div></div>
 <div class="kut" id="toast"></div><div id="para"></div><div id="isaret">▼<small></small></div>
+<div id="pc"><div class="pcw"></div></div><div id="harita"><canvas id="haritaC" width="930" height="840"></canvas><div class="hk">M / Esc: kapat</div></div><div id="kararti"></div>
 <div class="kut" id="tik" style="pointer-events:auto">Devam etmek için tıkla</div>
 <div id="pause"><div class="kut"><div style="color:#ffd36a;font-size:28px;margin-bottom:8px">DURAKLATILDI</div>
   <div class="ay">Fare <input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></div>
@@ -332,22 +340,22 @@ function sehirKur(ilerle) { const R = mulberry(2026);
   KULE_ISIK = karsiKiyi(); seritler(); }
 
 /* ============ OYUNCU (birinci şahıs) ============ */
-const P = { x: 40, z: -211, y: 0, vy: 0, yaw: 0, pitch: -.05, on: true, bob: 0, bis: false };
-const ST = { para: 0, sv: 1, xp: 0, en: 100, dk: 20 * 60 + 15, gun: 1, gorev: 0, teslim: 0, paket: null };
+const P = { x: 40, z: -211, y: 0, vy: 0, yaw: 0, pitch: -.05, on: true, bob: 0, bis: false }; let BAK = 0, bakT = 0, EGIL = 0;
+const ST = { para: 0, sv: 1, xp: 0, en: 100, dk: 20 * 60, gun: 1, gorev: 0, teslim: 0, toplam: 0, kazanc: 0, bahsis: 0, kirik: 0, hedef: 5, yuk: [], yk: {} }; let PCACIK = false, HARITA = false;
 const GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const keys = {}; let locked = false, playing = false, lockT = 0, DUR = false;
 function kilit() { if (!playing) return; try { const q = cv.requestPointerLock({ unadjustedMovement: true }); if (q && q.catch) q.catch(() => { try { cv.requestPointerLock(); } catch (e) {} }); } catch (e) { try { cv.requestPointerLock(); } catch (e2) {} } }
-document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === cv; if (locked) { lockT = performance.now(); $('tik').style.display = 'none'; $('pause').style.display = 'none'; DUR = false; } else { for (const k in keys) keys[k] = false; if (playing && !DLG.acik) { $('pause').style.display = 'flex'; DUR = true; } } });
-cv.addEventListener('click', () => { audio(); if (playing && !locked && !DLG.acik) kilit(); }); $('tik').onclick = () => kilit();
-let lmx = 0, lmy = 0; addEventListener('mousemove', e => { if (!locked || performance.now() - lockT < 120) return; const mx = e.movementX, my = e.movementY; if (Math.abs(mx) > 400 || Math.abs(my) > 400 || (Math.abs(mx) > 120 && Math.abs(mx) > Math.abs(lmx) * 6 + 80)) { lmx = 0; lmy = 0; return; } lmx = mx; lmy = my; const k = .0021 * SET.sens; P.yaw -= mx * k; P.pitch = Math.max(-1.45, Math.min(1.35, P.pitch - my * k)); });
-addEventListener('keydown', e => { if (!playing) return; if (DLG.acik) { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); dlgIlerle(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') dlgSec(-1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') dlgSec(1); return; } keys[e.code] = true; if (e.code === 'KeyE') etkiles(); if (e.code === 'Space' && P.on && !P.bis) { P.vy = 5.2; P.on = false; } });
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === cv; if (locked) { lockT = performance.now(); $('tik').style.display = 'none'; $('pause').style.display = 'none'; DUR = false; } else { for (const k in keys) keys[k] = false; if (playing && !DLG.acik && !PCACIK && !HARITA) { $('pause').style.display = 'flex'; DUR = true; } } });
+cv.addEventListener('click', () => { audio(); if (playing && !locked && !DLG.acik && !PCACIK) { if (HARITA) haritaKapa(); kilit(); } }); $('tik').onclick = () => kilit();
+let lmx = 0, lmy = 0; addEventListener('mousemove', e => { if (!locked || performance.now() - lockT < 120) return; const mx = e.movementX, my = e.movementY; if (Math.abs(mx) > 400 || Math.abs(my) > 400 || (Math.abs(mx) > 120 && Math.abs(mx) > Math.abs(lmx) * 6 + 80)) { lmx = 0; lmy = 0; return; } lmx = mx; lmy = my; const k = .0021 * SET.sens; if (P.bis) { BAK = Math.max(-1.7, Math.min(1.7, BAK - mx * k)); bakT = 1.2; } else P.yaw -= mx * k; P.pitch = Math.max(-1.45, Math.min(1.35, P.pitch - my * k)); });
+addEventListener('keydown', e => { if (!playing) return; if (DLG.acik) { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); dlgIlerle(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') dlgSec(-1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') dlgSec(1); return; } if (PCACIK) { if (e.code === 'Escape' || e.code === 'KeyE') pcKapa(); return; } if (e.code === 'KeyM') { HARITA ? haritaKapa() : haritaAc(); return; } if (HARITA) { if (e.code === 'Escape') haritaKapa(); return; } keys[e.code] = true; if (e.code === 'KeyE') etkiles(); if (e.code === 'KeyR' && P.bis) { if (!ST.yk.radyo) toast('📻 Radyo yok — bilgisayardan alabilirsin'); else { RADYO = !RADYO; toast(RADYO ? '📻 Radyo açık' : '📻 Radyo kapalı'); } } if (e.code === 'KeyL' && P.bis) { if (!ST.yk.far) toast('🔦 Far yok — bilgisayardan alabilirsin'); else { FARACIK = !FARACIK; SES.cik(); } } if (e.code === 'Space' && P.on && !P.bis) { P.vy = 5.2; P.on = false; } });
 addEventListener('keyup', e => { keys[e.code] = false; });
 $('bDevam').onclick = () => { $('pause').style.display = 'none'; kilit(); }; $('bCik').onclick = () => { kaydet(); location.href = './'; };
 for (const [id, k] of [['sSens', 'sens'], ['sVol', 'vol']]) { $(id).value = SET[k]; $(id).oninput = () => { SET[k] = +$(id).value; setKaydet(); }; }
 $('sPix').value = SET.pix; $('sPix').onchange = () => { SET.pix = +$('sPix').value; setKaydet(); boyut(); }; $('sGfx').value = SET.gfx; $('sGfx').onchange = () => { SET.gfx = +$('sGfx').value; setKaydet(); boyut(); };
 
 /* ============ BİSİKLET ============ */
-const BIS = { x: 45.5, z: -204.6, yaw: Math.PI / 2, hiz: 0, g: null, pedal: 0 };
+const BIS = { x: 40, z: -205.3, yaw: Math.PI, hiz: 0, g: null, pedal: 0 };
 function bisModel() { const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .3 }), mk = M('#c8382a'), ms = M('#1a1a1a'), mg = M('#b8b8c0'); const tek = (z) => { const t = new THREE.Mesh(new THREE.TorusGeometry(.34, .04, 6, 16), ms); t.rotation.y = Math.PI / 2; t.position.set(0, .36, z); g.add(t); const j = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .66, 4), mg); j.rotation.x = Math.PI / 2; j.position.set(0, .36, z); g.add(j); return t; };
   const on = tek(.55), ar = tek(-.55); const b = (w, h, d, x, y, z, m, rx = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z); k.rotation.x = rx; k.castShadow = true; g.add(k); return k; };
   b(.05, .05, .9, 0, .62, 0, mk, .25); b(.05, .55, .05, 0, .55, -.25, mk, -.3); b(.05, .55, .05, 0, .62, .5, mk, .3); b(.6, .04, .04, 0, .98, .44, ms); b(.16, .06, .26, 0, .9, -.3, ms); b(.3, .2, .3, 0, .72, -.75, M('#b88a50')); // gidon, sele, sepet koli
@@ -380,72 +388,125 @@ function dlgIlerle() { if (!DLG.acik) return; if (DLG.yaz < DLG.tam.length) { DL
   DLG.i++; if (DLG.i >= DLG.L.length) { const b = DLG.bitis; dlgKapa(); if (b) b(); } else dlgSatir(); }
 function dlgKapa() { $('yer').style.visibility = 'visible'; DLG.acik = false; DLG.bitis = null; $('dlg').style.display = 'none'; if (playing) { kilit(); setTimeout(() => { if (!locked && playing && !DLG.acik) $('tik').style.display = 'block'; }, 300); } }
 
-/* ============ İŞ: depodan gelen kolileri adreslere götür ============ */
+/* ============ İŞ: gün gün vardiya, depodan gelen kolileri adreslere götür ============ */
 let toastT; function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, ms); }
 function paraVer(n) { ST.para += n; SES.para(); const e = $('para'); e.textContent = `+${n} ₺`; e.style.transition = 'none'; e.style.opacity = 1; e.style.transform = 'translateY(0)'; requestAnimationFrame(() => { e.style.transition = 'opacity 1.4s 1s, transform 2s'; e.style.opacity = 0; e.style.transform = 'translateY(-40px)'; }); hudCiz(); kaydet(); }
 const ALICI = ['Ayşe Hanım', 'Mehmet Bey', 'Zeynep', 'Hasan Usta', 'Elif', 'Burak', 'Fatma Teyze', 'Ali Rıza Bey', 'Selin', 'Emre', 'Cemile Hanım', 'Murat', 'Kerem', 'Nazlı', 'Yusuf Amca', 'Derya'];
-const ICERIK = ['Kitap', 'Ayakkabı', 'Telefon kılıfı', 'Kahve makinesi', 'Kedi maması', 'Halı', 'Oyuncak', 'Elektrik süpürgesi', 'Çaydanlık', 'Mont', 'Bilgisayar parçası', 'Tencere seti', 'Akvaryum', 'Tablo', 'Bisiklet zinciri', 'Kozmetik', 'Gizemli kutu'];
+const ICERIK = ['Kitap', 'Ayakkabı', 'Telefon kılıfı', 'Kahve makinesi', 'Kedi maması', 'Halı', 'Oyuncak', 'Elektrik süpürgesi', 'Çaydanlık', 'Mont', 'Bilgisayar parçası', 'Tencere seti', 'Akvaryum', 'Tablo', 'Bisiklet zinciri', 'Kozmetik', 'Gizemli kutu', 'Porselen takım', 'Ayna', 'Plak'];
+const KIRILIR = ['Akvaryum', 'Porselen takım', 'Ayna', 'Tablo', 'Kahve makinesi', 'Plak'];
 const TESEKKUR = ['Sağ ol evladım, Allah razı olsun!', 'Ooo nihayet! Üç gündür bekliyorum.', 'Teşekkürler! Bahşiş de alır mısın?', 'Kapıyı neden bu kadar sert çaldın?', 'Bu benim değil gibi… neyse, imzalıyorum.', 'Harikasın, beş yıldız veriyorum!', 'Kargo mu? Ben bir şey sipariş etmedim ki… ah, eşim etmiş.', 'Kedim bu kutuya bayılacak.'];
 const pick = a => a[Math.random() * a.length | 0];
-const KOLI = []; let ELDE = null, koliT = 1, MER = null;
-function koliMesh(k) { const s = .35 + Math.min(1, k.kg / 12) * .45; const g = new THREE.Group(), b = new THREE.Mesh(new THREE.BoxGeometry(s * 1.3, s, s), new THREE.MeshStandardMaterial({ color: k.kirilir ? '#c89a60' : pick(['#b88a50', '#a8784a', '#c8a070']), roughness: .9 })); b.castShadow = true; g.add(b); const et = new THREE.Mesh(new THREE.PlaneGeometry(s * .6, s * .4), new THREE.MeshBasicMaterial({ color: '#f4f0e0' })); et.rotation.x = -Math.PI / 2; et.position.y = s / 2 + .005; g.add(et);
+const KOLI = []; let koliT = 1, MER = null;
+const kap = () => 1 + (ST.yk.sepet || 0);
+const adresi = k => ADRES[k.ai];
+function koliMesh(k) { const s = .35 + Math.min(1, k.kg / 12) * .45; const g = new THREE.Group(), b = new THREE.Mesh(new THREE.BoxGeometry(s * 1.3, s, s), new THREE.MeshStandardMaterial({ color: k.kirilir ? '#c89a60' : ['#b88a50', '#a8784a', '#c8a070'][k.ai % 3], roughness: .9 })); b.castShadow = true; g.add(b); const et = new THREE.Mesh(new THREE.PlaneGeometry(s * .6, s * .4), new THREE.MeshBasicMaterial({ color: '#f4f0e0' })); et.rotation.x = -Math.PI / 2; et.position.y = s / 2 + .005; g.add(et);
   const bant = new THREE.Mesh(new THREE.BoxGeometry(s * 1.32, .02, .08), new THREE.MeshStandardMaterial({ color: '#d8b040' })); bant.position.y = s / 2; g.add(bant); if (k.kirilir) { const kr = new THREE.Mesh(new THREE.PlaneGeometry(s * .35, s * .35), new THREE.MeshBasicMaterial({ color: '#d82a2a' })); kr.position.set(0, 0, s / 2 + .005); g.add(kr); } g.userData.s = s; return g; }
-function koliUret() { const a = ADRES[Math.random() * ADRES.length | 0]; const k = { ai: ADRES.indexOf(a), adres: a, alici: a.dukkan ? `${a.dukkan} (${pick(ALICI)})` : pick(ALICI), icerik: pick(ICERIK), kg: +(0.5 + Math.random() * 11).toFixed(1), kirilir: Math.random() < .2, s: 0 }; k.m = koliMesh(k); scene.add(k.m); KOLI.push(k); return k; }
-function koliGuncelle(dt) { if (!MER || ST.gorev < 1) return; koliT -= dt; if (koliT <= 0 && KOLI.length < 5) { koliT = 4 + Math.random() * 4; koliUret(); }
-  const L = MER.bantZ1 - MER.bantZ0; KOLI.forEach((k, i) => { const hedef = 1 - (i * 1.0) / L; k.s = Math.min(hedef, k.s + dt * 2.4 / L); const z = MER.bantZ0 + k.s * L; k.m.position.set(MER.x, MER.y + .8 + k.m.userData.s / 2, z); }); }
-function koliAl(k) { if (ELDE) { toast('Elinde zaten bir koli var'); return; } KOLI.splice(KOLI.indexOf(k), 1); scene.remove(k.m); ELDE = k; ELKOLI(); SES.al(); toast(`📦 ${k.adres.sokak} No:${k.adres.no} → ${k.alici}`, 3000); gorevCiz(); kaydet(); }
-let ELM = null; function ELKOLI() { if (ELM) { camera.remove(ELM); ELM = null; } if (ELDE) { ELM = koliMesh(ELDE); ELM.position.set(0, -.5, -.75); ELM.rotation.set(.25, .1, 0); camera.add(ELM); } }
-function teslim(a) { const k = ELDE; if (!k) return; if (a !== k.adres) { toast(`Burası değil: ${a.sokak} No:${a.no} — Koli: ${k.adres.sokak} No:${k.adres.no}`, 3000); SES.cik(); return; }
-  const uz = Math.hypot(a.x - MER.x, a.z - (MER.masaZ)), ucret = Math.round(14 + uz / 9 + k.kg * .8 + (k.kirilir ? 12 : 0));
-  SES.zil(); ELDE = null; ELKOLI(); ST.teslim++; ST.xp += 20; if (ST.xp >= ST.sv * 100) { ST.xp = 0; ST.sv++; setTimeout(() => toast(`⭐ Seviye ${ST.sv}!`), 1600); }
-  setTimeout(() => { toast(`✔ ${k.alici}: "${pick(TESEKKUR)}"`, 3200); paraVer(ucret); gorevCiz(); }, 500); }
-function gorevCiz() { const e = $('gorevK'); let t;
-  if (ST.gorev === 0) t = '▶ Resepsiyondaki müdürle konuş';
-  else if (ELDE) t = `📦 ${ELDE.icerik} · ${ELDE.kg} kg${ELDE.kirilir ? ' · <span style="color:#ff8a7a">KIRILACAK</span>' : ''}<br>→ ${ELDE.adres.sokak} No:${ELDE.adres.no}<br><span style="opacity:.75">${ELDE.alici}</span>`;
-  else t = `▶ Depodaki banttan koli al<br><span style="opacity:.7">Bugün teslim: ${ST.teslim}</span>`;
+function koliUret() { const ai = Math.random() * ADRES.length | 0, a = ADRES[ai], ic = pick(ICERIK); const k = { ai, alici: a.dukkan ? `${a.dukkan} (${pick(ALICI)})` : pick(ALICI), icerik: ic, kg: +(0.5 + Math.random() * 11).toFixed(1), kirilir: KIRILIR.includes(ic), hasar: 0, s: 0 }; k.m = koliMesh(k); scene.add(k.m); KOLI.push(k); return k; }
+function koliGuncelle(dt) { if (!MER || ST.gorev < 1) return; koliT -= dt; if (koliT <= 0 && KOLI.length < 5) { koliT = 3 + Math.random() * 3; koliUret(); }
+  const L = MER.bantZ1 - MER.bantZ0; KOLI.forEach((k, i) => { const hedef = 1 - (i * 1.0) / L; k.s = Math.min(hedef, k.s + dt * 2.4 / L); k.m.position.set(MER.x, MER.y + .8 + k.m.userData.s / 2, MER.bantZ0 + k.s * L); }); }
+function koliAl(k) { if (ST.yuk.length >= kap()) { toast(kap() === 1 ? 'Elinde zaten koli var. Sepet yükseltmesiyle daha çok taşırsın' : `Sepet dolu (${kap()} koli)`); return; } KOLI.splice(KOLI.indexOf(k), 1); scene.remove(k.m); delete k.m; delete k.s; ST.yuk.push(k); ELKOLI(); SES.al(); const a = adresi(k); toast(`📦 ${a.sokak} No:${a.no} → ${k.alici}`, 2600); gorevCiz(); kaydet(); }
+let ELM = null; function ELKOLI() { if (ELM) { camera.remove(ELM); ELM = null; } if (ST.yuk.length && !P.bis) { ELM = koliMesh(ST.yuk[0]); ELM.position.set(0, -.5, -.75); ELM.rotation.set(.25, .1, 0); camera.add(ELM); } }
+function teslim(a) { const k = ST.yuk.find(q => adresi(q) === a); if (!k) { const ilk = ST.yuk[0], b = adresi(ilk); toast(`Burası ${a.sokak} No:${a.no}. Kolin: ${b.sokak} No:${b.no}`, 3000); SES.cik(); return; }
+  const uz = Math.hypot(a.x - MER.x, a.z - MER.masaZ), ucret = Math.round((14 + uz / 9 + k.kg * .8 + (k.kirilir ? 12 : 0)) * (1 - (k.hasar || 0) / 100)), bah = Math.random() < .35 ? 5 + (Math.random() * 15 | 0) : 0;
+  SES.zil(); ST.yuk.splice(ST.yuk.indexOf(k), 1); ELKOLI(); ST.teslim++; ST.toplam++; ST.kazanc += ucret; ST.bahsis += bah; ST.xp += 20; if (ST.xp >= ST.sv * 100) { ST.xp = 0; ST.sv++; setTimeout(() => toast(`⭐ Seviye ${ST.sv}!`), 1800); }
+  setTimeout(() => { toast(`✔ ${k.alici}: "${pick(TESEKKUR)}"${bah ? `  (+${bah} ₺ bahşiş)` : ''}${k.hasar ? `  · hasar %${k.hasar}` : ''}`, 3400); paraVer(ucret + bah); if (ST.teslim === ST.hedef) setTimeout(() => toast('🎯 Günün hedefi tamam! Depodaki bilgisayardan günü bitirebilirsin', 4200), 2400); gorevCiz(); }, 500); }
+function gorevCiz() { const e = $('gorevK'); let t = `<span style="color:#ffd36a">GÜN ${ST.gun}</span> · Teslimat ${Math.min(ST.teslim, ST.hedef)}/${ST.hedef}${ST.teslim >= ST.hedef ? ' ✔' : ''}<br>`;
+  if (ST.gorev === 0) t += '▶ Resepsiyondaki müdürle konuş';
+  else if (ST.yuk.length) t += ST.yuk.map(k => { const a = adresi(k); return `📦 ${a.sokak} No:${a.no} · ${k.kg} kg${k.kirilir ? ' <span style="color:#ff8a7a">KIRILACAK' + (k.hasar ? ' %' + k.hasar : '') + '</span>' : ''}`; }).join('<br>') + (ST.yuk.length < kap() ? `<br><span style="opacity:.7">Sepette yer var (${ST.yuk.length}/${kap()})</span>` : '');
+  else if (ST.teslim >= ST.hedef) t += '▶ Bilgisayardan günü bitir<br><span style="opacity:.7">ya da fazla mesai yap 💸</span>';
+  else t += '▶ Depodaki banttan koli al';
   e.innerHTML = t; e.style.display = playing ? 'block' : 'none'; }
-function mudurKonus(n) { if (ST.gorev === 0) { konus(n.ad, ['Hoş geldin! Ördekez Kargo\'da bugün ilk günün.', 'İş basit: arka kapıdan gelen koliler bantla depoya düşer. Bandın ucundan koliyi alırsın.', 'Üstündeki adrese götürürsün. Adresler kapıların yanındaki mavi tabelalarda yazar, mini haritada da işaretli.', 'Kapının önünde şirket bisikleti var. Dikkatli sür, kırılacak koliler var!', { t: 'Hazır mısın?', sec: [['Başlayalım!', () => { ST.gorev = 1; koliT = .5; gorevCiz(); kaydet(); toast('Bant çalışıyor! Koliler geliyor 📦'); koliUret().s = .85; }], ['Maaş ne kadar?', ['Teslimat başına ödeme. Uzak adres, ağır koli, kırılacak eşya: daha çok para.', 'Para biriktirirsen daha iyi araçlar alırsın. Hadi bakalım!', () => { ST.gorev = 1; koliT = .5; gorevCiz(); kaydet(); }]]] }]); return; }
-  konus(n.ad, [pick(['Bant durmadan çalışıyor, koliler bekliyor!', 'Müşteriler bugün çok sabırsız. Hızlı ol!', ELDE ? `${ELDE.adres.sokak}'a git hadi, koli kendi kendine gitmez.` : 'Bandın ucunda koli var mı bak.', `Bugün ${ST.teslim} teslimat yaptın. Fena değil.`])]); }
+function mudurKonus(n) { if (ST.gorev === 0) { konus(n.ad, ['Hoş geldin! Ördekez Kargo\'da bugün ilk günün.', 'İş basit: arka kapıdan gelen koliler bantla depoya düşer. Bandın ucundan koliyi alırsın.', 'Üstündeki adrese götürürsün. Adresler kapıların yanındaki mavi tabelalarda yazar. M ile haritaya bakabilirsin.', `Her gün en az ${ST.hedef} teslimat. Bitince tezgâhtaki bilgisayardan günü kapatırsın, gün sonu raporu çıkar.`, 'Kazandığınla bilgisayardaki mağazadan bisikletini geliştirebilirsin. Kapıda şirket bisikleti seni bekliyor.', { t: 'Hazır mısın?', sec: [['Başlayalım!', () => { ST.gorev = 1; koliT = .5; gorevCiz(); kaydet(); toast('Bant çalışıyor! Koliler geliyor 📦'); koliUret().s = .85; }]] }]); return; }
+  konus(n.ad, [ST.teslim >= ST.hedef ? 'Hedefi tutturdun, aferin! Bilgisayardan günü kapatabilirsin.' : pick(['Bant durmadan çalışıyor, koliler bekliyor!', 'Müşteriler bugün çok sabırsız. Hızlı ol!', `Bugün ${ST.teslim} teslimat yaptın. Hedef ${ST.hedef}.`, 'Kırılacak kolilerde yavaş sür, kaldırımlar tehlikeli.'])]); }
+// ---- bilgisayar (ÖRDEKEZ OS) ----
+const YUKS = [
+  { k: 'sepet', ad: 'Bisiklet sepeti', y: 'Aynı anda taşınan koli', fiyat: [120, 260, 480], d: l => `${1 + l} koli` },
+  { k: 'vites', ad: 'Vites seti', y: 'Bisikletin en yüksek hızı', fiyat: [150, 300, 550], d: l => `${(12 + l * 2.2).toFixed(0)} m/s` },
+  { k: 'amort', ad: 'Amortisör', y: 'Kırılacak koliler daha az hasar alır', fiyat: [140, 320], d: l => `-%${l * 35} hasar` },
+  { k: 'far', ad: 'Bisiklet farı', y: 'Karanlık sokakları aydınlatır (L ile aç/kapa)', fiyat: [90], d: l => l ? 'Takılı' : 'Yok' },
+  { k: 'radyo', ad: 'Cep radyosu', y: 'Bisikletteyken müzik (R ile aç/kapa)', fiyat: [60], d: l => l ? 'Var' : 'Yok' },
+  { k: 'termos', ad: 'Termos çay', y: 'Koşarken enerji yavaş biter', fiyat: [80], d: l => l ? 'Var' : 'Yok' },
+];
+let PCSEK = 'bugun';
+function pcAc() { PCACIK = true; if (document.pointerLockElement) document.exitPointerLock(); $('pc').style.display = 'flex'; SES.cik(); pcCiz(); }
+window.pcKapa = () => pcKapa(); function pcKapa() { PCACIK = false; $('pc').style.display = 'none'; kilit(); }
+function pcCiz() { const tabs = [['bugun', '📋 Bugün'], ['magaza', '🛠 Yükseltmeler'], ['bitir', '🌙 Günü Bitir']]; let h = `<div class="pcbar">ÖRDEKEZ OS v1.0 <span>₺ ${ST.para}</span><b onclick="pcKapa()">✕</b></div><div class="pctab">${tabs.map(([k, a]) => `<button class="${PCSEK === k ? 'on' : ''}" data-s="${k}">${a}</button>`).join('')}</div><div class="pcic">`;
+  if (PCSEK === 'bugun') h += `<p>GÜN ${ST.gun} · ${GUNLER[ST.gun % 7]}</p><p>Teslimat: <b>${ST.teslim}/${ST.hedef}</b>${ST.teslim >= ST.hedef ? ' ✔ hedef tamam' : ''}</p><p>Bugünkü kazanç: <b>₺ ${ST.kazanc}</b> · bahşiş <b>₺ ${ST.bahsis}</b></p><p>Kırılan koli: <b>${ST.kirik}</b></p><p>Elindeki koliler:</p>${ST.yuk.length ? ST.yuk.map(k => { const a = adresi(k); return `<p class="kk">📦 ${k.icerik} → ${a.sokak} No:${a.no} (${k.alici})</p>`; }).join('') : '<p class="kk">— yok —</p>'}<p style="opacity:.6;margin-top:10px">Toplam teslimat: ${ST.toplam} · Seviye ${ST.sv}</p>`;
+  else if (PCSEK === 'magaza') h += YUKS.map(u => { const l = ST.yk[u.k] || 0, f = u.fiyat[l]; return `<div class="pcu"><div><b>${u.ad}</b> <small>${'■'.repeat(l)}${'□'.repeat(u.fiyat.length - l)}</small><br><span>${u.y} · ${u.d(l)}</span></div>${f === undefined ? '<em>MAKS</em>' : `<button data-u="${u.k}" ${ST.para < f ? 'disabled' : ''}>₺ ${f}</button>`}</div>`; }).join('') + '<div class="pcu" style="opacity:.5"><div><b>Scooter</b><br><span>Yakında…</span></div><em>🔒</em></div><div class="pcu" style="opacity:.5"><div><b>Kamyonet</b><br><span>Yakında…</span></div><em>🔒</em></div>';
+  else { const ok = ST.teslim >= ST.hedef; h += `<p>Gün ${ST.gun} vardiyasını kapat.</p><p>${ok ? 'Hedef tamam, eve gidebilirsin.' : `Hedefe ${ST.hedef - ST.teslim} teslimat kaldı.`}</p>${ST.yuk.length ? '<p style="color:#ff9a8a">Elindeki koliler depoya geri bırakılır.</p>' : ''}<button class="pcbig" id="pcBitir" ${ok ? '' : 'disabled'}>🌙 GÜNÜ BİTİR</button>`; }
+  $('pc').querySelector('.pcw').innerHTML = h + '</div>';
+  $('pc').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { PCSEK = b.dataset.s; SES.cik(); pcCiz(); });
+  $('pc').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const u = YUKS.find(q => q.k === b.dataset.u), l = ST.yk[u.k] || 0, f = u.fiyat[l]; if (f === undefined || ST.para < f) return; ST.para -= f; ST.yk[u.k] = l + 1; SES.para(); toast(`🛠 ${u.ad} yükseltildi!`); hudCiz(); kaydet(); pcCiz(); });
+  const bb = $('pcBitir'); if (bb) bb.onclick = gunBitir; }
+function gunBitir() { if (ST.teslim < ST.hedef) return; const gider = 15 + ST.gun * 2, net = ST.kazanc + ST.bahsis - gider; ST.para -= gider; const yildiz = Math.max(1, Math.min(5, Math.round(2 + (ST.teslim - ST.hedef) * .7 + (ST.kirik ? -1 : 1) + (ST.bahsis > 20 ? 1 : 0))));
+  const not = yildiz >= 5 ? 'Müdürün notu: "Efsane bir gün. Seni ayın kuryesi yapacağım."' : yildiz >= 3 ? 'Müdürün notu: "Fena değil. Yarın daha hızlı ol."' : 'Müdürün notu: "Koliler kırık, müşteriler kızgın… Yarın kendine gel."';
+  $('pc').querySelector('.pcw').innerHTML = `<div class="pcbar">GÜN ${ST.gun} SONU RAPORU</div><div class="pcic rapor"><p>Teslimat ............ <b>${ST.teslim}</b> / ${ST.hedef}</p><p>Teslimat ücreti ..... <b>₺ ${ST.kazanc}</b></p><p>Bahşişler ........... <b>₺ ${ST.bahsis}</b></p><p>Kırılan koli ........ <b>${ST.kirik}</b></p><p>Yemek + bakım ....... <b style="color:#ff9a8a">-₺ ${gider}</b></p><p style="border-top:2px dashed #555;padding-top:6px">NET ................. <b style="color:#9cff8a">₺ ${net}</b></p><p style="font-size:30px;color:#ffd36a;margin:8px 0">${'★'.repeat(yildiz)}${'☆'.repeat(5 - yildiz)}</p><p>${not}</p><button class="pcbig" id="pcYeni">☀ GÜN ${ST.gun + 1}'E BAŞLA</button></div>`;
+  SES.para(); $('pcYeni').onclick = () => { $('kararti').style.opacity = 1; setTimeout(() => { yeniGun(); $('pc').style.display = 'none'; PCACIK = false; setTimeout(() => { $('kararti').style.opacity = 0; toast(`☀ Gün ${ST.gun} · ${GUNLER[ST.gun % 7]}`, 3000); kilit(); }, 600); }, 900); }; }
+function yeniGun() { ST.gun++; ST.teslim = 0; ST.kazanc = 0; ST.bahsis = 0; ST.kirik = 0; ST.yuk = []; ST.dk = 20 * 60; ELKOLI(); for (const k of KOLI.splice(0)) scene.remove(k.m); koliT = .5; koliUret().s = .85; P.bis = false; GIDON.visible = false; BIS.g.visible = true; BIS.x = 40; BIS.z = -205.3; BIS.yaw = Math.PI; BIS.hiz = 0; P.x = 46; P.z = -208.6; P.y = H(P.x, P.z); P.yaw = 0; P.pitch = -.05; gorevCiz(); hudCiz(); kaydet(); }
+// ---- harita (M) ----
+function haritaAc() { HARITA = true; $('harita').style.display = 'flex'; haritaCiz(); }
+function haritaKapa() { HARITA = false; $('harita').style.display = 'none'; }
+function haritaCiz() { const c = $('haritaC'), g = c.getContext('2d'), W = c.width, Hh = c.height, s = Math.min(W / 620, Hh / 560); g.fillStyle = '#0c0a16'; g.fillRect(0, 0, W, Hh); g.save(); g.scale(s, s); g.drawImage(MH, 0, 0); g.restore();
+  const T = (x, z) => [(x - MO.x) * s, (z - MO.z) * s]; g.font = '600 13px "Pixelify Sans"'; g.textAlign = 'center'; g.fillStyle = 'rgba(244,234,216,.75)';
+  for (const kx of KX) { const [x, y] = T(kx, -60); g.save(); g.translate(x, y); g.rotate(-Math.PI / 2); g.fillText(SOKX[kx], 0, 4); g.restore(); } for (const kz of KZ.slice(1)) { const [x, y] = T(-120, kz); g.fillText(SOKZ[kz], x, y + 4); }
+  { const [x, y] = T(40, -218); g.fillStyle = '#ffd36a'; g.fillText('ÖRDEKEZ KARGO', x, y - 18); }
+  ST.yuk.forEach((k, i) => { const a = adresi(k), [x, y] = T(a.x, a.z); g.fillStyle = '#ff5a4a'; g.fillRect(x - 5, y - 5, 10, 10); g.fillStyle = '#fff'; g.fillText(`${i + 1}. ${a.sokak} ${a.no}`, x, y - 9); });
+  { const [x, y] = T(BIS.x, BIS.z); if (!P.bis) { g.fillStyle = '#5ad8ff'; g.fillRect(x - 3, y - 3, 6, 6); } }
+  const [px, py] = T(P.x, P.z); g.save(); g.translate(px, py); g.rotate(-P.yaw); g.fillStyle = '#f4ead8'; g.beginPath(); g.moveTo(0, -9); g.lineTo(7, 7); g.lineTo(-7, 7); g.closePath(); g.fill(); g.restore(); }
+// ---- radyo (sentez lo-fi döngü) ----
+let RADYO = false, radyoT = 0, radyoAdim = 0; const AKOR = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 207.7, 246.9]];
+function radyoCal(dt) { if (!RADYO || !P.bis) return; radyoT -= dt; if (radyoT > 0) return; radyoT = .3; const a = AKOR[(radyoAdim >> 3) % 4]; if (radyoAdim % 8 === 0) a.forEach(f => tone(f, 2.2, 'triangle', .012)); if (radyoAdim % 8 === 0 || radyoAdim % 8 === 5) tone(a[0] / 2, .5, 'sine', .03); if (radyoAdim % 2 === 1) noise(.05, 7000, 1, .012, 'highpass'); if (radyoAdim % 4 === 2) noise(.12, 1800, 1, .02); if (radyoAdim % 8 === 3 || radyoAdim % 8 === 6) tone(a[(radyoAdim / 3 | 0) % 3] * 2, .3, 'sine', .01); radyoAdim++; }
 /* ============ ETKİLEŞİM ============ */
 let HEDEF = null;
 function hedefBul() { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let best = null, bs = 1e9; const bak = (o, x, z, r = 2.6) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > r) return; const dot = (dx * fx + dz * fz) / (d || 1); if (dot < .5 && d > 1) return; const s = d - dot; if (s < bs) { bs = s; best = o; } };
   for (const n of NPCLER) bak({ tip: 'npc', n }, n.x, n.z, 2.8); if (!P.bis) bak({ tip: 'bis' }, BIS.x, BIS.z, 2.4); for (const k of KEDILER) bak({ tip: 'kedi', k }, k.x, k.z, 2.2);
-  if (!ELDE && ST.gorev >= 1 && !P.bis) for (const k of KOLI) bak({ tip: 'koli', k }, k.m.position.x, k.m.position.z, 2.6);
-  if (ELDE && !P.bis) for (const a of ADRES) if (Math.abs(a.x - P.x) < 3 && Math.abs(a.z - P.z) < 3) bak({ tip: 'kapi', a }, a.x, a.z, 2.6);
+  if (ST.yuk.length < kap() && ST.gorev >= 1 && !P.bis) for (const k of KOLI) bak({ tip: 'koli', k }, k.m.position.x, k.m.position.z, 2.6);
+  if (!P.bis) bak({ tip: 'pc' }, 51, -209.3, 2.4);
+  if (ST.yuk.length && !P.bis) for (const a of ADRES) if (Math.abs(a.x - P.x) < 3 && Math.abs(a.z - P.z) < 3) bak({ tip: 'kapi', a }, a.x, a.z, 2.6);
   HEDEF = best; }
 function etkiles() { if (P.bis) { inBis(); return; } const h = HEDEF; if (!h) return;
-  if (h.tip === 'bis') { P.bis = true; BIS.hiz = 0; P.yaw = BIS.yaw; GIDON.visible = true; BIS.g.visible = false; if (ELM) ELM.visible = false; toast('🚲 W hızlan · S fren · A/D dön · E in'); return; }
+  if (h.tip === 'bis') { P.bis = true; BIS.hiz = 0; P.yaw = BIS.yaw; GIDON.visible = true; BIS.g.visible = false; BAK = 0; EGIL = 0; ELKOLI(); toast('🚲 W hızlan · S fren · A/D dön · E in' + (ST.yk.far ? ' · L far' : '') + (ST.yk.radyo ? ' · R radyo' : '')); return; }
   if (h.tip === 'kedi') { SES.miyav(); toast(['Miyav.', 'Mrrrr…', 'Kedi seni umursamıyor.', 'Kedi göz kırptı. Galiba seviyor.'][Math.random() * 4 | 0]); return; }
   if (h.tip === 'koli') { koliAl(h.k); return; }
+  if (h.tip === 'pc') { pcAc(); return; }
   if (h.tip === 'kapi') { teslim(h.a); return; }
   if (h.tip === 'npc') { const n = h.n; if (n.mudur) { mudurKonus(n); return; } konus(n.ad, n.konus[Math.random() * n.konus.length | 0]); } }
-function inBis() { if (ELM) ELM.visible = true; P.bis = false; BIS.x = P.x; BIS.z = P.z; BIS.yaw = P.yaw; BIS.hiz = 0; GIDON.visible = false; BIS.g.visible = true; const sx = Math.cos(P.yaw), sz = -Math.sin(P.yaw); const [dx, dz] = carp(P.x + sx * .9, P.z + sz * .9, .35); P.x += sx * .9 + dx; P.z += sz * .9 + dz; }
+function inBis() { P.bis = false; setTimeout(ELKOLI, 0); P.yaw = BIS.yaw + BAK; BAK = 0; BIS.x = P.x; BIS.z = P.z; BIS.yaw = P.yaw; BIS.hiz = 0; GIDON.visible = false; BIS.g.visible = true; const sx = Math.cos(P.yaw), sz = -Math.sin(P.yaw); const [dx, dz] = carp(P.x + sx * .9, P.z + sz * .9, .35); P.x += sx * .9 + dx; P.z += sz * .9 + dz; }
 
 /* ============ HAREKET ============ */
-let adimT = 0;
+let adimT = 0, carpT = 0;
+const azHiz = () => 12 + (ST.yk.vites || 0) * 2.2;
 function hareket(dt) { const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), r = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-  let vx = 0, vz = 0;
-  if (P.bis) { BIS.hiz += (f > 0 ? 7 : f < 0 ? -12 : -1.6) * dt; const egim = (H(P.x - Math.sin(BIS.yaw), P.z - Math.cos(BIS.yaw)) - H(P.x, P.z)); BIS.hiz -= egim * 6 * dt; BIS.hiz = Math.max(f < 0 && BIS.hiz < .5 ? -2.5 : 0, Math.min(13, BIS.hiz)); BIS.yaw -= r * dt * (1.1 + Math.min(1, BIS.hiz / 6)) * Math.sign(BIS.hiz || 1); const d = P.yaw - BIS.yaw; P.yaw = BIS.yaw + Math.max(-1.6, Math.min(1.6, Math.atan2(Math.sin(d), Math.cos(d))));
-    vx = -Math.sin(BIS.yaw) * BIS.hiz; vz = -Math.cos(BIS.yaw) * BIS.hiz; BIS.pedal += BIS.hiz * dt * 1.6; if (BIS.hiz > .5 && Math.random() < dt * BIS.hiz * .6) SES.zincir(); }
-  else { const kos = (keys.ShiftLeft || keys.ShiftRight) && ST.en > 1 && f > 0, sp = kos ? 5.6 : 3.2; if (f || r) { const L = Math.hypot(f, r), s = Math.sin(P.yaw), c = Math.cos(P.yaw); vx = (-s * f + c * r) / L * sp; vz = (-c * f - s * r) / L * sp; } ST.en = kos ? Math.max(0, ST.en - dt * 12) : Math.min(100, ST.en + dt * 9); }
-  let nx = P.x + vx * dt, nz = P.z + vz * dt; const [cx, cz] = carp(nx, nz, P.bis ? .45 : .32, P.y - H(nx, nz) + .2); if (P.bis && Math.hypot(cx, cz) > .02) { BIS.hiz *= .5; if (BIS.hiz > 4) { toast('💥 Bam!'); noise(.15, 300, 1, .1); } } nx += cx; nz += cz;
+  let vx = 0, vz = 0; carpT -= dt;
+  if (P.bis) { // yumuşak bisiklet sürüşü: hızlanma, sürtünme, hıza bağlı dönüş; kamera bisikletin baktığı yöne bağlı
+    const hedef = f > 0 ? azHiz() : 0; if (f > 0) BIS.hiz += Math.min(hedef - BIS.hiz, (4.5 + (ST.yk.vites || 0) * .4) * dt); else if (f < 0) BIS.hiz = BIS.hiz > 0 ? Math.max(0, BIS.hiz - 11 * dt) : Math.max(-2, BIS.hiz - 3 * dt); else BIS.hiz -= Math.sign(BIS.hiz) * Math.min(Math.abs(BIS.hiz), 1.4 * dt);
+    const donus = r * dt * (1.9 - Math.min(.8, Math.abs(BIS.hiz) / 18)) * (Math.abs(BIS.hiz) > .3 ? Math.sign(BIS.hiz) : .6); BIS.yaw -= donus;
+    EGIL += ((-r * Math.min(1, Math.abs(BIS.hiz) / 8) * .07) - EGIL) * Math.min(1, dt * 5);
+    bakT -= dt; if (bakT <= 0 && Math.abs(BIS.hiz) > 2) BAK -= BAK * Math.min(1, dt * 1.5); P.yaw = BIS.yaw + BAK;
+    vx = -Math.sin(BIS.yaw) * BIS.hiz; vz = -Math.cos(BIS.yaw) * BIS.hiz; BIS.pedal += BIS.hiz * dt * 1.6; if (BIS.hiz > .5 && Math.random() < dt * BIS.hiz * .5) SES.zincir(); }
+  else { EGIL *= .9; const kos = (keys.ShiftLeft || keys.ShiftRight) && ST.en > 1 && f > 0, sp = kos ? 5.6 : 3.2; if (f || r) { const L = Math.hypot(f, r), s = Math.sin(P.yaw), c = Math.cos(P.yaw); vx = (-s * f + c * r) / L * sp; vz = (-c * f - s * r) / L * sp; } ST.en = kos ? Math.max(0, ST.en - dt * (ST.yk.termos ? 6 : 12)) : Math.min(100, ST.en + dt * 9); }
+  let nx = P.x + vx * dt, nz = P.z + vz * dt; const [cx, cz] = carp(nx, nz, P.bis ? .45 : .32, P.y - H(nx, nz) + .2);
+  if (P.bis && Math.hypot(cx, cz) > .02) { const nL = Math.hypot(cx, cz), nxn = cx / nL, nzn = cz / nL, dik = Math.abs((vx * nxn + vz * nzn)) ; if (dik > 4 && carpT <= 0) { carpT = .6; noise(.15, 300, 1, .1); toast('💥 Bam!'); sarsinti(dik); } BIS.hiz *= Math.max(.3, 1 - dik / 14); }
+  nx += cx; nz += cz;
   if (H(nx, nz) < .6 || nz > KIYI + 45 || Math.abs(nx) > 300 || nz < -320) { nx = P.x; nz = P.z; BIS.hiz = 0; } P.x = nx; P.z = nz;
   const g = H(P.x, P.z); if (P.on && P.y - g < .6 && P.vy <= 0) { P.y = g; P.vy = 0; } else { P.vy -= 18 * dt; P.y += P.vy * dt; if (P.y <= g) { P.y = g; P.vy = 0; P.on = true; } else P.on = false; }
-  const hz = Math.hypot(vx, vz); if (hz > .5 && P.on && !P.bis) { P.bob += dt * hz * 2.4; adimT -= dt * hz; if (adimT <= 0) { adimT = 1.6; SES.adim(); } } else if (!P.bis) P.bob *= .9;
+  const hz = Math.hypot(vx, vz); if (hz > .5 && P.on && !P.bis) { adimT -= dt * hz; if (adimT <= 0) { adimT = 1.6; SES.adim(); } }
   if (P.bis) { BIS.x = P.x; BIS.z = P.z; } }
-function kamera() { const by = P.bis ? 1.55 : 1.65 + Math.sin(P.bob * 2) * .05; camera.position.set(P.x, P.y + by, P.z); camera.rotation.set(P.pitch, P.yaw, P.bis ? Math.sin(BIS.pedal * 2) * .01 - (keys.KeyD ? .04 : keys.KeyA ? -.04 : 0) * Math.min(1, BIS.hiz / 5) : Math.sin(P.bob) * .006, 'YXZ');
-  if (P.bis) { const d = BIS.yaw - P.yaw; GIDON.rotation.set(-P.pitch * .9, Math.atan2(Math.sin(d), Math.cos(d)), 0); GIDON.position.y = Math.sin(BIS.pedal * 4) * .01; } }
+function sarsinti(siddet) { const az = 1 - .35 * (ST.yk.amort || 0); for (const k of ST.yuk) if (k.kirilir) { k.hasar = Math.min(100, (k.hasar || 0) + Math.round((siddet - 3) * 14 * az)); if (k.hasar >= 100) toast(`💔 ${k.icerik} kırıldı!`, 2600); else toast(`⚠ Kırılacak koli sarsıldı! Hasar %${k.hasar}`, 2400); } ST.yuk = ST.yuk.filter(k => { if (k.hasar >= 100) { ST.kirik++; return false; } return true; }); ELKOLI(); gorevCiz(); }
+function kamera() { camera.position.set(P.x, P.y + (P.bis ? 1.55 : 1.65), P.z); camera.rotation.set(P.pitch, P.yaw, EGIL, 'YXZ');
+  if (P.bis) GIDON.rotation.set(-P.pitch * .9, -BAK, 0); FAR.intensity = P.bis && FARACIK ? 40 : 0; if (FAR.intensity) { FAR.position.set(P.x - Math.sin(BIS.yaw) * .4, P.y + 1.1, P.z - Math.cos(BIS.yaw) * .4); FAR.target.position.set(P.x - Math.sin(BIS.yaw) * 12, P.y, P.z - Math.cos(BIS.yaw) * 12); } }
+const FAR = new THREE.SpotLight('#fff4d8', 0, 36, .55, .5, 1.2); scene.add(FAR, FAR.target); let FARACIK = true;
 
 /* ============ HUD / MİNİ HARİTA ============ */
 const MH = (() => { const c = document.createElement('canvas'); c.width = 620; c.height = 560; return c; })(); const MO = { x: -310, z: -330 };
 function miniHazirla() { const g = MH.getContext('2d'); g.fillStyle = '#1a1a2a'; g.fillRect(0, 0, 620, 560); for (let z = -330; z < 230; z += 2) for (let x = -310; x < 310; x += 2) { const t = yolMu(x, z); if (z > KIYI) g.fillStyle = '#18204a'; else if (t === 1) g.fillStyle = '#9a90a8'; else if (t === 2 || t === 3 || t === 4) g.fillStyle = '#7a7088'; else continue; g.fillRect(x - MO.x, z - MO.z, 2, 2); }
   for (const [x, z, w, d, o] of BINA) { g.fillStyle = o === 2 ? '#ffd36a' : o ? '#c8b8e8' : '#4a4058'; g.fillRect(x - MO.x, z - MO.z, w, d); } }
 function miniCiz() { const c = $('miniC'), g = c.getContext('2d'), Z = 1.3, W = 170; g.fillStyle = '#0c0a16'; g.fillRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.scale(Z, Z); g.drawImage(MH, -(P.x - MO.x), -(P.z - MO.z));
-  { const h = hedefNerede(); if (h) hedefNokta(g, h.x, h.z, ELDE ? '#ff5a4a' : '#ffd36a'); }
+  { const h = hedefNerede(); if (h) hedefNokta(g, h.x, h.z, ST.yuk.length ? '#ff5a4a' : '#ffd36a'); }
   if (!P.bis) { g.fillStyle = '#5ad8ff'; g.fillRect(BIS.x - P.x - 1.5, BIS.z - P.z - 1.5, 3, 3); }
   g.restore(); g.save(); g.translate(W / 2, W / 2); g.rotate(-P.yaw); g.fillStyle = '#f4ead8'; g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.restore(); }
 function hedefNokta(g, x, z, c) { let dx = x - P.x, dz = z - P.z; const L = Math.max(Math.abs(dx), Math.abs(dz)), m = 60; if (L > m) { dx *= m / L; dz *= m / L; } g.fillStyle = c; g.fillRect(dx - 3, dz - 3, 6, 6); }
-function hedefNerede() { if (ST.gorev === 0) { const n = NPCLER.find(q => q.mudur); return n && { x: n.x, z: n.z, ad: n.ad, y: H(n.x, n.z) + 2.4 }; } if (ELDE) return { x: ELDE.adres.x, z: ELDE.adres.z, ad: `${ELDE.adres.sokak} No:${ELDE.adres.no}`, y: H(ELDE.adres.x, ELDE.adres.z) + 2.6 }; if (MER && Math.hypot(P.x - MER.x, P.z - MER.masaZ) > 6) return { x: MER.x, z: MER.masaZ, ad: 'Depo bandı', y: MER.y + 2 }; return null; }
+function hedefNerede() { if (ST.gorev === 0) { const n = NPCLER.find(q => q.mudur); return n && { x: n.x, z: n.z, ad: n.ad, y: H(n.x, n.z) + 2.4 }; } if (ST.yuk.length) { let en = null, ed = 1e9; for (const k of ST.yuk) { const a = adresi(k), d = Math.hypot(a.x - P.x, a.z - P.z); if (d < ed) { ed = d; en = a; } } return { x: en.x, z: en.z, ad: `${en.sokak} No:${en.no}`, y: H(en.x, en.z) + 2.6 }; } if (ST.teslim >= ST.hedef) return Math.hypot(P.x - 51, P.z + 209.3) > 3 ? { x: 51, z: -209.3, ad: 'Bilgisayar', y: MER.y + 2 } : null; if (MER && Math.hypot(P.x - MER.x, P.z - MER.masaZ) > 6) return { x: MER.x, z: MER.masaZ, ad: 'Depo bandı', y: MER.y + 2 }; return null; }
 function bolge() { if (P.x > 22 && P.x < 58 && P.z > -229 && P.z < -207) return 'Ördekez Kargo'; if (P.z > KIYI - 20) return 'Sahil Yolu'; if (Math.abs(P.x) < 28 && Math.abs(P.z - 40) < 24) return 'Cumhuriyet Meydanı';
   for (const kx of KX) if (Math.abs(P.x - kx) < YOLG(kx) / 2 + 2.2) return SOKX[kx]; for (const kz of KZ) if (Math.abs(P.z - kz) < 5.6) return SOKZ[kz]; return P.x < -90 && P.z < 10 ? 'Cami Mahallesi' : P.z > 100 ? 'Sahil Mahallesi' : 'Merkez Mahallesi'; }
 function hudCiz() { $('tPara').textContent = ST.para; $('tSv').textContent = ST.sv; $('bEn').style.width = ST.en + '%'; const s = Math.floor(ST.dk / 60) % 24, d = Math.floor(ST.dk % 60); $('tSaat').textContent = `${String(s).padStart(2, '0')}:${String(d).padStart(2, '0')}`; $('tGun').textContent = GUNLER[(ST.gun) % 7]; $('tYer').textContent = bolge(); }
@@ -453,13 +514,13 @@ const isaretV = new THREE.Vector3();
 function isaretCiz() { const e = $('isaret'), h = hedefNerede(); if (!h || DLG.acik) { e.style.display = 'none'; return; } isaretV.set(h.x, h.y, h.z).project(camera); if (isaretV.z > 1) { e.style.display = 'none'; return; } e.style.display = 'block'; e.style.left = (isaretV.x * .5 + .5) * innerWidth + 'px'; e.style.top = (-isaretV.y * .5 + .5) * innerHeight + 'px'; e.querySelector('small').textContent = `${h.ad} · ${Math.round(Math.hypot(h.x - P.x, h.z - P.z))} m`; }
 
 /* ============ KAYIT ============ */
-function kaydet() { if (!playing) return; try { localStorage.setItem('kg_save', JSON.stringify({ v: 2, elde: ELDE ? { ai: ELDE.ai, alici: ELDE.alici, icerik: ELDE.icerik, kg: ELDE.kg, kirilir: ELDE.kirilir } : null, st: ST, p: { x: P.x, z: P.z, yaw: P.yaw }, bis: { x: BIS.x, z: BIS.z, yaw: BIS.yaw, bin: P.bis } })); } catch (e) {} }
+function kaydet() { if (!playing) return; try { localStorage.setItem('kg_save', JSON.stringify({ v: 3, st: ST, p: { x: P.x, z: P.z, yaw: P.yaw }, bis: { x: BIS.x, z: BIS.z, yaw: BIS.yaw } })); } catch (e) {} }
 setInterval(kaydet, 10000); addEventListener('beforeunload', kaydet);
 
 /* ============ DÖNGÜ ============ */
-const clock = new THREE.Clock(); let kucukT = 0;
+const clock = new THREE.Clock(); let kucukT = 0, kucukT2 = 0;
 function dongu() { requestAnimationFrame(dongu); const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-  if (playing && !DUR && !DLG.acik) { hareket(dt); ST.dk += dt / 1.5; if (ST.dk >= 24 * 60) { ST.dk -= 24 * 60; ST.gun++; } ortamSes(dt); }
+  if (playing && !DUR && !DLG.acik && !PCACIK) { if (!HARITA) hareket(dt); radyoCal(dt); ST.dk += dt / 1.5; if (ST.dk >= 24 * 60) { ST.dk -= 24 * 60; ST.gun++; } ortamSes(dt); }
   if (playing) kamera(); dlgCiz(dt);
   if (BIS.g) { if (!P.bis) { BIS.g.position.set(BIS.x, H(BIS.x, BIS.z), BIS.z); BIS.g.rotation.y = BIS.yaw; } BIS.g.userData.on.rotation.x = BIS.g.userData.ar.rotation.x = BIS.pedal * 3; }
   // lambalar: en yakın NL tanesine gerçek ışık
@@ -469,14 +530,14 @@ function dongu() { requestAnimationFrame(dongu); const dt = Math.min(clock.getDe
   suNorm.offset.set(t * .004, t * .01); for (const s of SERIT) s.m.material.opacity = .35 + Math.sin(t * 2 + s.f) * .15; if (KULE_ISIK) KULE_ISIK.visible = Math.sin(t * 3) > -.2;
   for (const k of KEDILER) k.kuyruk.rotation.y = .5 + Math.sin(t * 2 + k.x) * .4;
   for (const n of NPCLER) { n.t += dt; const dx = P.x - n.x, dz = P.z - n.z, d = Math.hypot(dx, dz); const hy = d < 6 ? Math.atan2(dx, dz) : n.yaw; let df = hy - n.d.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.d.g.rotation.y += df * Math.min(1, dt * 4); n.d.update(dt, { konus: DLG.acik && DLG.ad === n.ad && DLG.yaz < DLG.tam.length, el: d < 4 && d > 3 && !DLG.acik }); }
-  kucukT -= dt; if (kucukT <= 0 && playing) { kucukT = .12; hedefBul(); const h = HEDEF, e = $('hint'); let tx = null; if (P.bis) tx = BIS.hiz < 1 ? '[E] Bisikletten in' : null; else if (h) tx = h.tip === 'bis' ? '[E] Bisiklete bin' : h.tip === 'kedi' ? '[E] Kediyi sev' : h.tip === 'koli' ? `[E] Koliyi al · ${h.k.adres.sokak} No:${h.k.adres.no}` : h.tip === 'kapi' ? `[E] ${h.a.sokak} No:${h.a.no}${h.a.dukkan ? ' · ' + h.a.dukkan : ''} — ${h.a === (ELDE && ELDE.adres) ? 'TESLİM ET' : 'zile bas'}` : `[E] ${h.n.ad} ile konuş`; e.textContent = tx || ''; e.style.display = tx && !DLG.acik ? 'block' : 'none'; hudCiz(); miniCiz(); }
-  if (playing) { isaretCiz(); koliGuncelle(dt); }
+  kucukT -= dt; if (kucukT <= 0 && playing) { kucukT = .12; hedefBul(); const h = HEDEF, e = $('hint'); let tx = null; if (P.bis) tx = BIS.hiz < 1 ? '[E] Bisikletten in' : null; else if (h) tx = h.tip === 'bis' ? '[E] Bisiklete bin' : h.tip === 'kedi' ? '[E] Kediyi sev' : h.tip === 'koli' ? `[E] Koliyi al · ${adresi(h.k).sokak} No:${adresi(h.k).no}${h.k.kirilir ? ' · KIRILACAK' : ''}` : h.tip === 'pc' ? '[E] Bilgisayar (yükseltmeler · günü bitir)' : h.tip === 'kapi' ? `[E] ${h.a.sokak} No:${h.a.no}${h.a.dukkan ? ' · ' + h.a.dukkan : ''} — ${ST.yuk.some(k => adresi(k) === h.a) ? 'TESLİM ET' : 'zile bas'}` : `[E] ${h.n.ad} ile konuş`; e.textContent = tx || ''; e.style.display = tx && !DLG.acik ? 'block' : 'none'; hudCiz(); miniCiz(); }
+  if (playing) { isaretCiz(); koliGuncelle(dt); if (HARITA && (kucukT2 = (kucukT2 || 0) + 1) % 10 === 0) haritaCiz(); }
   if (composer) composer.render(dt); else renderer.render(scene, camera); }
 
 /* ============ BAŞLAT ============ */
 async function basla(yeni) { audio(); if (yeni) { try { localStorage.removeItem('kg_save'); } catch (e) {} SAVE = null; }
   $('menu').style.display = 'none';
-  if (SAVE) { Object.assign(ST, SAVE.st); P.x = SAVE.p.x; P.z = SAVE.p.z; P.yaw = SAVE.p.yaw; if (SAVE.bis) { BIS.x = SAVE.bis.x; BIS.z = SAVE.bis.z; BIS.yaw = SAVE.bis.yaw; } if (SAVE.elde && ADRES[SAVE.elde.ai]) { ELDE = Object.assign({ adres: ADRES[SAVE.elde.ai] }, SAVE.elde); ELKOLI(); } } else { P.yaw = Math.PI * .15; }
+  if (SAVE) { Object.assign(ST, SAVE.st); P.x = SAVE.p.x; P.z = SAVE.p.z; P.yaw = SAVE.p.yaw; if (SAVE.bis) { BIS.x = SAVE.bis.x; BIS.z = SAVE.bis.z; BIS.yaw = SAVE.bis.yaw; } ST.yuk = (ST.yuk || []).filter(k => ADRES[k.ai]); ST.yk = ST.yk || {}; if (SAVE.v < 3) { ST.toplam = ST.teslim || 0; ST.teslim = 0; ST.kazanc = 0; ST.bahsis = 0; ST.kirik = 0; ST.hedef = 5; } ELKOLI(); } else { P.yaw = Math.PI * .15; }
   P.y = H(P.x, P.z); playing = true; ['stat', 'mini', 'yer'].forEach(i => $(i).style.display = 'block'); $('cross').style.display = 'block'; hudCiz(); gorevCiz(); kilit(); setTimeout(() => { if (!locked) $('tik').style.display = 'block'; }, 400);
   if (!SAVE) setTimeout(() => toast('Ördekez Kargo · İlk gün', 3000), 600); }
 $('bBasla').onclick = () => basla(false); $('bYeni').onclick = () => { if (confirm('Kayıt silinsin mi?')) basla(true); };
@@ -488,7 +549,7 @@ if (SAVE) { $('bBasla').textContent = '▶ DEVAM ET'; $('bYeni').style.display =
   npc('Depocu', 43.5, -219, -Math.PI / 2, { ust: '#3a3a3a', yelek: '#e8a020', alt: '#3a4a6a', sac: '#1a1008', sapka: '#c83a2a' }, [['Bant sabahtan beri durmadı. Kim bu kadar alışveriş yapıyor?'], ['Kırılacak kolileri yavaş taşı. Geçen hafta bir akvaryum…'], ['Arka kapıya kamyon yanaşıyor, koliler oradan geliyor.']]);
   bar.style.width = '100%'; miniHazirla(); try { renderer.compile(scene, camera); } catch (e) {}
   camera.position.set(40, H(40, -212) + 1.65, -212); camera.rotation.set(-.05, 0, 0, 'YXZ'); P.y = H(P.x, P.z); $('yukle').style.display = 'none'; dongu(); })();
-window.__K = { get ELDE() { return ELDE; }, KOLI, ADRES, koliAl, teslim, P, ST, BIS, NPCLER, H, yolMu, LAMBA, camera, basla, etkiles, get HEDEF() { return HEDEF; }, konus, dlgIlerle, DLG, kamera };
+window.__K = { pcAc, gunBitir, haritaAc, YUKS, KOLI, ADRES, koliAl, teslim, P, ST, BIS, NPCLER, H, yolMu, LAMBA, camera, basla, etkiles, get HEDEF() { return HEDEF; }, konus, dlgIlerle, DLG, kamera };
 </script>
 <script src="guncel.js"></script>
 </body></html>
