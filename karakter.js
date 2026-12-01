@@ -1,5 +1,5 @@
 // Ortak karakter tasarlama paneli (Ördek Adası vb. oyunlar için). Her oyun kendi kayıt anahtarını kullanır.
-import { makeDuck, norm, ozelMi, izinli, kilitMi, rozetli, RENKLER, SUSLER, GAGA, KATEGORI, GOZ } from './ordek3d.js?v=13';
+import { makeDuck, norm, ozelMi, izinli, kilitMi, rozetli, RENKLER, SUSLER, GAGA, KATEGORI, GOZ } from './ordek3d.js?v=14';
 const ROZ_AD = { itfaiye: 'Asansör Kat 1: yangını söndür', basma: 'Asansör Kat 2: butona 10 kez bas', dedektif: 'Asansör Kat 3: mürettebat olarak kazan', sinsi: 'Asansör Kat 3: sahtekâr olarak kazan' };
 const rozetler = () => { try { return JSON.parse(localStorage.getItem('as_env') || '{}').rozet || []; } catch (e) { return []; } };
 const pick = a => a[Math.floor(Math.random() * a.length)];

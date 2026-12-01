@@ -171,7 +171,7 @@ export function makeDuck(THREE, cfg = {}) {
     hip.position.y = sp > .05 ? Math.abs(Math.sin(ph)) * (.06 + run * .04) : Math.sin(t * 2.2) * .015;
     hip.rotation.z = sp > .05 ? Math.sin(ph) * (.14 + run * .04) : 0; hip.rotation.x = -run * .18 * sp;
     feet.forEach((ft, i) => { ft.position.z = sp > .05 ? -Math.sin(ph + (i ? Math.PI : 0)) * (.16 + run * .06) * sp : 0; ft.position.y = .12 + (sp > .05 ? Math.max(0, Math.cos(ph + (i ? Math.PI : 0))) * .08 * sp : 0); });
-    wings.forEach((w, i) => { const s = i ? 1 : -1; let r = s * (sp > .05 ? .25 + Math.abs(Math.sin(ph)) * .35 * (1 + run) : .08 + Math.sin(t * 2.2) * .04); if (st.zipla) r = s * 1.2 + s * Math.sin(t * 30) * .3; if (st.sevin) r = s * (2.2 + Math.sin(t * 18) * .4); if (i === 1 && C.el !== 'yok' && !st.zipla && !st.sevin) r = .55 + (sp > .05 ? Math.sin(ph) * .1 : 0); w.rotation.z = r; });
+    wings.forEach((w, i) => { const s = i ? 1 : -1; let r = s * (sp > .05 ? .25 + Math.abs(Math.sin(ph)) * .35 * (1 + run) : .08 + Math.sin(t * 2.2) * .04); if (st.zipla) r = s * 1.2 + s * Math.sin(t * 30) * .3; if (st.sevin) r = s * (2.2 + Math.sin(t * 18) * .4); if (i === 1 && C.el !== 'yok' && !st.zipla && !st.sevin) r = .55 + (sp > .05 ? Math.sin(ph) * .1 : 0); if (i === 0 && st.tut && !st.zipla && !st.sevin) r = -.5 + (sp > .05 ? Math.sin(ph) * .1 : 0); w.rotation.z = r; w.rotation.x = i === 0 && st.vur ? -Math.sin(st.vur * Math.PI) * 1.7 : 0; });
     if (st.selam) { wave += dt; wings[1].rotation.z = 2.4 + Math.sin(wave * 14) * .45; } else wave = 0;
     head.rotation.z = sp > .05 ? -Math.sin(ph) * .08 : Math.sin(t * 1.3) * .05; head.rotation.x = Math.sin(t * 1.7) * .03;
     hip.rotation.y = 0;
@@ -188,5 +188,5 @@ export function makeDuck(THREE, cfg = {}) {
     capes.forEach(c => c.rotation.x = .1 + sp * .35 + Math.sin(t * 5) * .04);
     flags.forEach(f => { const p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(t * 8 + x * 15) * .04 * (x + .21)); } p.needsUpdate = true; });
   }
-  return { root, update, head };
+  return { root, update, head, hand };
 }
