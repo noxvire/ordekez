@@ -873,7 +873,7 @@ function videoGoster(src, sonra) { const d = $('telVideo'), v = d.querySelector(
   d.style.display = 'flex'; y.style.display = 'none'; v.style.display = 'block'; v.src = src; v.currentTime = 0; v.muted = false; v.volume = Math.min(1, SET.vol ?? 1); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); v.onerror = () => { v.style.display = 'none'; y.style.display = 'flex'; };
   const kapat = () => { d.style.display = 'none'; v.pause(); v.removeAttribute('src'); v.load(); removeEventListener('keydown', tus, true); if (KMZ) { KMZ.duraklat = false; KMZ.el.play().catch(() => {}); } sonra && sonra(); };
   const tus = e => { if (['KeyE', 'Escape', 'Space', 'Enter'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); kapat(); } };
-  v.onended = kapat; d.querySelector('.kapat').onclick = kapat; setTimeout(() => addEventListener('keydown', tus, true), 300); }
+  let tekrar = 0; v.onended = () => { if (++tekrar < 4) { v.currentTime = 0; v.play().catch(() => {}); } else kapat(); }; d.querySelector('.kapat').onclick = kapat; setTimeout(() => addEventListener('keydown', tus, true), 300); }
 /* ============ ACİL KOLİLER ============ */
 let acilT = 0; function acilGuncelle(dt) { if (DUR || PCACIK || DLG.acik) return; let var_ = false; for (const k of ST.yuk) if (k.acil && k.kalan > 0) { k.kalan = Math.max(0, k.kalan - dt); var_ = true; if (k.kalan === 0) toast(`⏱ ${k.icerik} gecikti! Ücret -%30`, 3000); } acilT -= dt; if (var_ && acilT <= 0) { acilT = 1; gorevCiz(); } }
 /* ============ YAYALAR (geçici modeller; NPC tipleri gelince değişecek) ============ */
