@@ -55,7 +55,7 @@ label{display:block;color:#a89cc8;margin-top:6px}input[type=range]{width:100%}
 </div>
 <script type="module">
 import * as THREE from './three-uzay.js';
-import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=3';
+import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=4';
 const $ = id => document.getElementById(id);
 if (localStorage.getItem('ordekez_yon') !== '1') $('kilit').style.display = 'flex';
 
@@ -101,26 +101,26 @@ document.querySelectorAll('[data-an]').forEach(b => b.onclick = () => { anim = b
 const BOL = [
   ['Ten', [['renk', 'ten', TEN]]],
   ['Saç', [['sec', 'sacTip'], ['renk', 'sac', SAC]]],
-  ['Yüz', [['sec', 'goz', null, 'Gözler'], ['renk', 'gozRenk', GOZ], ['sec', 'agiz', null, 'Ağız'], ['sec', 'sakal', null, 'Sakal / bıyık']]],
-  ['Üst', [['sec', 'ustTip'], ['renk', 'ust', KUM]]],
+  ['Yüz', [['sec', 'goz', null, 'Gözler'], ['renk', 'gozRenk', GOZ], ['sec', 'agiz', null, 'Ağız'], ['sec', 'sakal', null, 'Sakal / bıyık'], ['coklu', 'yuzEk', null, 'Detaylar']]],
+  ['Üst', [['sec', 'ustTip'], ['renk', 'ust', KUM], ['renk', 'ust2', KUM, 'İkinci renk (yaka, çizgi, forma)']]],
   ['Ceket', [['sec', 'ceket'], ['renk', 'ceketRenk', KUM]]],
-  ['Alt', [['sec', 'altTip'], ['renk', 'alt', KUM], ['renk', 'ayak', ['#1a1a1a', '#f4f4f4', '#5a3a20', '#8a2a2a', '#2a4a8a'], 'Ayakkabı']]],
+  ['Alt', [['sec', 'altTip'], ['renk', 'alt', KUM], ['sec', 'ayakTip', null, 'Ayakkabı'], ['renk', 'ayak', ['#1a1a1a', '#f4f4f4', '#5a3a20', '#8a2a2a', '#2a4a8a', '#c8a050']]]],
   ['Şapka', [['sec', 'sapkaTip'], ['renk', 'sapkaRenk', KUM]]],
   ['Gözlük', [['sec', 'gozlukTip'], ['renk', 'gozlukRenk', ['#1a1a1a', '#8a6a3a', '#c8c8c8', '#c83a2a', '#2a6ac8']]]],
-  ['Aksesuar', [['coklu', 'aks'], ['renk', 'aksRenk', KUM]]],
+  ['Aksesuar', [['coklu', 'aks'], ['renk', 'aksRenk', KUM, 'Aksesuar rengi (kulaklık, kravat, çanta…)']]],
 ];
 function bolumCiz() { const kok = $('bolumler'); kok.innerHTML = '';
   for (const [baslik, parca] of BOL) { const h = document.createElement('h2'); h.textContent = baslik; kok.appendChild(h);
     for (const [tur, anahtar, palet, etiket] of parca) { if (etiket) { const l = document.createElement('label'); l.textContent = etiket; kok.appendChild(l); }
-      if (tur === 'sec' || tur === 'coklu') { const d = document.createElement('div'); d.className = 'sat'; for (const [v, ad] of SECENEK[tur === 'coklu' ? 'aksesuar' : anahtar]) { const b = document.createElement('button'); b.className = 'b'; b.textContent = ad;
-          const on = tur === 'coklu' ? (C.aks || []).includes(v) : C[anahtar] === v; b.classList.toggle('on', on);
-          b.onclick = () => { if (tur === 'coklu') { C.aks = C.aks || []; C.aks = C.aks.includes(v) ? C.aks.filter(x => x !== v) : [...C.aks, v]; } else C[anahtar] = v; yenile(); bolumCiz(); }; d.appendChild(b); } kok.appendChild(d); }
+      if (tur === 'sec' || tur === 'coklu') { const d = document.createElement('div'); d.className = 'sat'; for (const [v, ad] of SECENEK[anahtar === 'aks' ? 'aksesuar' : anahtar]) { const b = document.createElement('button'); b.className = 'b'; b.textContent = ad;
+          const on = tur === 'coklu' ? (C[anahtar] || []).includes(v) : C[anahtar] === v; b.classList.toggle('on', on);
+          b.onclick = () => { if (tur === 'coklu') { const L = C[anahtar] || []; C[anahtar] = L.includes(v) ? L.filter(x => x !== v) : [...L, v]; } else C[anahtar] = v; yenile(); bolumCiz(); }; d.appendChild(b); } kok.appendChild(d); }
       if (tur === 'renk') { const d = document.createElement('div'); d.className = 'renk'; for (const r of palet) { const s = document.createElement('div'); s.className = 'r' + (C[anahtar] === r ? ' on' : ''); s.style.background = r; s.onclick = () => { C[anahtar] = r; yenile(); bolumCiz(); }; d.appendChild(s); }
         const i = document.createElement('input'); i.type = 'color'; i.value = C[anahtar] || '#888888'; i.title = 'Başka renk'; i.oninput = () => { C[anahtar] = i.value; yenile(); }; i.onchange = () => bolumCiz(); d.appendChild(i); kok.appendChild(d); } } }
   $('boy').value = C.boy || 1; $('kilo').value = C.kilo || 1; }
 $('boy').oninput = () => { C.boy = +$('boy').value; yenile(); }; $('kilo').oninput = () => { C.kilo = +$('kilo').value; yenile(); };
 const pick = a => a[Math.random() * a.length | 0];
-$('rast').onclick = () => { C = cfgCoz({ ten: pick(TEN), sac: pick(SAC.slice(0, 8)), sacTip: pick(SECENEK.sacTip)[0], goz: pick(SECENEK.goz)[0], agiz: pick(SECENEK.agiz)[0], sakal: Math.random() < .3 ? pick(SECENEK.sakal)[0] : 'yok', ust: pick(KUM), ustTip: pick(SECENEK.ustTip)[0], ceket: Math.random() < .4 ? pick(SECENEK.ceket)[0] : 'yok', ceketRenk: pick(KUM), alt: pick(KUM), altTip: pick(SECENEK.altTip)[0], sapkaTip: Math.random() < .35 ? pick(SECENEK.sapkaTip)[0] : 'yok', sapkaRenk: pick(KUM), gozlukTip: Math.random() < .3 ? pick(SECENEK.gozlukTip)[0] : 'yok', aks: Math.random() < .3 ? [pick(SECENEK.aksesuar)[0]] : [], aksRenk: pick(KUM), boy: .9 + Math.random() * .2, kilo: .9 + Math.random() * .3 }); yenile(); bolumCiz(); };
+$('rast').onclick = () => { C = cfgCoz({ ayakTip: pick(SECENEK.ayakTip)[0], ust2: pick(KUM), yuzEk: Math.random() < .3 ? [pick(SECENEK.yuzEk)[0]] : [], ten: pick(TEN), sac: pick(SAC.slice(0, 8)), sacTip: pick(SECENEK.sacTip)[0], sapkaTip: 'yok', goz: pick(SECENEK.goz)[0], agiz: pick(SECENEK.agiz)[0], sakal: Math.random() < .3 ? pick(SECENEK.sakal)[0] : 'yok', ust: pick(KUM), ustTip: pick(SECENEK.ustTip)[0], ceket: Math.random() < .4 ? pick(SECENEK.ceket)[0] : 'yok', ceketRenk: pick(KUM), alt: pick(KUM), altTip: pick(SECENEK.altTip)[0], sapkaTip: Math.random() < .35 ? pick(SECENEK.sapkaTip)[0] : 'yok', sapkaRenk: pick(KUM), gozlukTip: Math.random() < .3 ? pick(SECENEK.gozlukTip)[0] : 'yok', aks: Math.random() < .3 ? [pick(SECENEK.aksesuar)[0]] : [], aksRenk: pick(KUM), boy: .9 + Math.random() * .2, kilo: .9 + Math.random() * .3 }); yenile(); bolumCiz(); };
 $('sifir').onclick = () => { C = cfgCoz(KOD && HAZIR[KOD] ? HAZIR[KOD][1] : {}); yenile(); bolumCiz(); };
 
 // --- kayıt
@@ -137,7 +137,7 @@ $('kaydet').onclick = async () => { const ad = $('ad').value.trim(); if (!ad) { 
   const y = yerel().filter(t => t.kod !== kod); y.push(kayit); localStorage.setItem('kg_karakterler', JSON.stringify(y));
   LISTE = LISTE.filter(t => t.kod !== kod); LISTE.push(kayit); KOD = kod; kimCiz(); ustCiz();
   try { await rpc('kg_karakter_kaydet', { p_token: localStorage.getItem('ordekez_token'), p_kod: kod, p_ad: ad, p_cfg: C, p_notlar: kayit.notlar }); durum('✅ Kaydedildi! Oyunda görünecek.'); $('kayitBilgi').textContent = `Buluta kaydedildi · kod: ${kod}`; }
-  catch (e) { durum('💾 Bu tarayıcıya kaydedildi (veritabanı şu an kapalı)', 3500); $('kayitBilgi').textContent = `Bu tarayıcıya kaydedildi · kod: ${kod}. Veritabanı açılınca tekrar Kaydet'e bas.`; } };
+  catch (e) { const m = String(e.message || e); const neden = /Yetkin yok/.test(m) ? 'Bu tarayıcıda yönetici hesabıyla giriş yapılmamış. Ana sayfadan giriş yapıp tekrar Kaydet\'e bas.' : /Failed to fetch|NetworkError/.test(m) ? 'İnternete ya da veritabanına ulaşılamadı. Biraz sonra tekrar Kaydet\'e bas.' : 'Buluta kaydedilemedi: ' + m.slice(0, 160); durum('⚠ Sadece bu tarayıcıya kaydedildi', 3500); $('kayitBilgi').textContent = `${neden} (kod: ${kod})`; } };
 $('sil').onclick = async () => { if (!KOD || !LISTE.some(t => t.kod === KOD)) { durum('Silinecek kayıt yok'); return; } if (!confirm(`"${$('ad').value}" silinsin mi?`)) return; const kod = KOD;
   localStorage.setItem('kg_karakterler', JSON.stringify(yerel().filter(t => t.kod !== kod))); LISTE = LISTE.filter(t => t.kod !== kod);
   try { await rpc('kg_karakter_sil', { p_token: localStorage.getItem('ordekez_token'), p_kod: kod }); } catch (e) {} durum('🗑 Silindi'); yukle(HAZIR[kod] ? kod : ''); };
