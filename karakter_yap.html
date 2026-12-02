@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karakter Yapıcı · Ördekez Kargo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=VT323&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0c0a16;color:#f4ead8;font:18px VT323,monospace}
+#kok{display:flex;height:100%}#sahne{flex:1;position:relative;min-width:0}#sahne canvas{display:block;width:100%;height:100%;cursor:grab}
+#panel{width:min(460px,46vw);overflow:auto;background:#141224;border-left:3px solid #3a3456;padding:12px 14px 80px}
+h1{font:700 24px "Pixelify Sans";color:#ffd36a;margin:0 0 4px}h2{font:700 17px "Pixelify Sans";color:#c8b8ff;margin:16px 0 6px;border-bottom:1px solid #3a3456;padding-bottom:3px}
+.sat{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.b{font:inherit;font-size:17px;background:#221e38;color:#f4ead8;border:2px solid #3a3456;padding:3px 9px;cursor:pointer;border-radius:3px}.b:hover{border-color:#8a7ac8}.b.on{background:#ffd36a;color:#1a1428;border-color:#ffd36a}
+.renk{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.r{width:24px;height:24px;border:2px solid #0008;cursor:pointer;border-radius:3px}.r.on{outline:3px solid #ffd36a;outline-offset:1px}input[type=color]{width:34px;height:28px;border:none;background:none;cursor:pointer;padding:0}
+input[type=text],textarea,select{font:inherit;font-size:18px;background:#0c0a16;color:#f4ead8;border:2px solid #3a3456;padding:4px 7px;width:100%;border-radius:3px}textarea{height:90px;resize:vertical}
+label{display:block;color:#a89cc8;margin-top:6px}input[type=range]{width:100%}
+#ust{position:absolute;left:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}#alt{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+.kay{font:700 18px "Pixelify Sans";background:#5ad88a;color:#0c1a10;border:none;padding:8px 16px;cursor:pointer;border-radius:4px}.sil{background:#5a2a3a;color:#ffb0b0}
+#durum{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#1a1428ee;border:2px solid #ffd36a;padding:6px 14px;display:none;z-index:9}
+#kilit{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0c0a16;z-index:20;font-size:24px;text-align:center;padding:20px}
+.ip{color:#8a80a8;font-size:16px}
+@media (max-width:760px){#kok{flex-direction:column}#sahne{height:45vh;flex:none}#panel{width:100%;border-left:none;border-top:3px solid #3a3456}}
+</style>
+</head>
+<body>
+<div id="kilit">🔒 Karakter yapıcı sadece yöneticiye açık.<br><a href="./" style="color:#ffd36a">Ana sayfaya dön</a></div>
+<div id="durum"></div>
+<div id="kok">
+  <div id="sahne">
+    <div id="ust"></div>
+    <div id="alt"><button class="b on" data-an="dur">🧍 Dur</button><button class="b" data-an="yuru">🚶 Yürü</button><button class="b" data-an="konus">💬 Konuş</button><button class="b" data-an="el">👋 El salla</button><button class="b" data-an="kapi">🚪 Kapıda gör</button></div>
+  </div>
+  <div id="panel">
+    <h1>🎨 Karakter Yapıcı</h1>
+    <div class="ip">Karakterini yap, kaydet. Bana "şunu yaptım, hikâyesi şu" de, ben oyuna koyarım. Erdi, Zeynep gibi var olan karakterleri seçip değiştirirsen oyunda otomatik değişirler.</div>
+    <h2>Kim?</h2>
+    <label>Kimin tasarımı</label><select id="kimSec"></select>
+    <label>İsim</label><input type="text" id="ad" maxlength="30" placeholder="Örn: Kerem Usta">
+    <label>Kim / hikâye notu (bana not)</label><textarea id="not" placeholder="Örn: 50 yaşında tamirci, her gün saçma şeyler sipariş ediyor…"></textarea>
+    <h2>Yüz resmi (isteğe bağlı)</h2>
+    <div class="ip">Pixel art bir portre yükle (yapay zekâyla da üretebilirsin). Kareyi kaşların üstünden çeneye kadar yüze oturt, "Yüze uygula" de. Resim varsa göz, ağız ve sakal seçenekleri kullanılmaz.</div>
+    <input type="file" id="yuzDosya" accept="image/*" style="margin:6px 0">
+    <div id="kirp" style="display:none"><canvas id="kirpC" width="240" height="240" style="width:240px;height:240px;border:2px solid #3a3456;image-rendering:pixelated;touch-action:none;cursor:move"></canvas>
+      <label>Kare boyutu</label><input type="range" id="kBoy" min="0.1" max="1" step="0.01" value="0.4">
+      <div class="ip">Kareyi resmin üstünde sürükleyerek taşı.</div></div>
+    <div class="sat"><button class="b" id="yuzUygula">✔ Yüze uygula</button><button class="b" id="yuzKaldir">✖ Yüz resmini kaldır</button><img id="yuzOn" style="width:48px;height:48px;image-rendering:pixelated;border:2px solid #3a3456;display:none"></div>
+    <div id="bolumler"></div>
+    <h2>Boy & kilo</h2>
+    <label>Boy</label><input type="range" id="boy" min="0.82" max="1.18" step="0.02">
+    <label>Kilo</label><input type="range" id="kilo" min="0.8" max="1.4" step="0.05">
+    <div class="sat" style="margin-top:16px"><button class="b" id="rast">🎲 Rastgele</button><button class="b" id="sifir">↺ Sıfırla</button></div>
+    <div class="sat" style="margin-top:12px"><button class="kay" id="kaydet">💾 Kaydet</button><button class="kay sil" id="sil">🗑 Sil</button><a class="b" href="kargo.html" style="text-decoration:none;align-self:center">▶ Oyuna git</a></div>
+    <div class="ip" id="kayitBilgi" style="margin-top:8px"></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from './three-uzay.js';
+import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=2';
+const $ = id => document.getElementById(id);
+if (localStorage.getItem('ordekez_yon') !== '1') $('kilit').style.display = 'flex';
+
+// oyundaki karakterlerin şu anki görünümleri (başlangıç noktası)
+const HAZIR = {
+  erdi: ['Erdi', { ten: '#e7a17d', sac: '#141210', sacTip: 'kivircik', ust: '#18181c', ustTip: 'vyaka', alt: '#2a2a34', ayak: '#111111', yuzResim: 'yuz/erdi.png' }],
+  zeynep: ['Zeynep', { ust: '#e8e0d0', alt: '#5a4a7a', sac: '#2a1a10', ten: '#f0c8a0' }],
+  nermin: ['Nermin Teyze', { ust: '#8a6a7a', alt: '#4a3a3a', etek: '#5a4a5a', sac: '#c8c8c8', ten: '#e8c0a0', basortu: '#b8a8c8', gozluk: '#3a2a20', hirka: '#a87a5a', baston: true }],
+  onuc: ['No:13\'teki kadın', { ust: '#1a1a22', alt: '#1a1a22', etek: '#1a1a22', sac: '#0a0a0a', ten: '#e8e0e0', uzunSac: true }],
+  husnu: ['Fırıncı Hüsnü', { ust: '#e8e8e0', alt: '#3a3a3a', sac: '#c8c8c8', ten: '#d8a070', biyik: true, onluk: '#f4f4ee' }],
+  yusuf: ['Yusuf Amca (örnek)', { ust: '#5a4a3a', alt: '#2a2a3a', sac: '#a8a8a8', ten: '#d8a070', biyik: true }],
+  selin: ['Selin (örnek)', { ust: '#c86a8a', alt: '#2a2a3a', sac: '#5a3a20', ten: '#f0c8a0' }],
+  mudur: ['Müdür', { ust: '#e8e0d0', yelek: '#e8a020', alt: '#2a2a3a', sac: '#3a3a3a', biyik: true }],
+  depocu: ['Depocu', { ust: '#3a3a3a', yelek: '#e8a020', alt: '#3a4a6a', sac: '#1a1008', sapka: '#c83a2a' }],
+};
+const TEN = ['#f6d8c0', '#f0c8a0', '#e8b890', '#d8a070', '#c08060', '#a06848', '#7a4a30', '#5a3424'];
+const SAC = ['#0a0a0a', '#2a1a10', '#5a3a20', '#8a5a2a', '#c89a50', '#e8d090', '#c8c8c8', '#a83a2a', '#e86aa8', '#4a6ae8', '#5ad88a', '#f4f4f4'];
+const KUM = ['#1a1a22', '#f4f0e8', '#c83a2a', '#e8a020', '#ffd36a', '#3a9a4a', '#2a6ac8', '#5a3a8a', '#e86aa8', '#8a5a3a', '#5a5a62', '#2a3a5a', '#a87a5a', '#3ac8c8'];
+const GOZ = ['#111111', '#3a2a1a', '#2a5a8a', '#3a7a3a', '#7a5a2a', '#8a2a2a'];
+
+let C = cfgCoz({}), KOD = '', LISTE = [];
+// --- 3D sahne
+const cv = document.createElement('canvas'); $('sahne').prepend(cv);
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true;
+const S = new THREE.Scene(); S.background = new THREE.Color('#1a1630'); S.fog = new THREE.Fog('#1a1630', 8, 18);
+const cam = new THREE.PerspectiveCamera(32, 1, .1, 50);
+S.add(new THREE.HemisphereLight('#c8c0ff', '#2a2030', 1.4)); const gun = new THREE.DirectionalLight('#ffe8c8', 2.2); gun.position.set(2, 4, 3); gun.castShadow = true; S.add(gun); const arka = new THREE.DirectionalLight('#8ac8ff', 1); arka.position.set(-3, 2, -3); S.add(arka);
+const zem = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, .1, 32), new THREE.MeshStandardMaterial({ color: '#3a3456', roughness: .9 })); zem.position.y = -.05; zem.receiveShadow = true; S.add(zem);
+// kapı dekoru
+const KAPI = new THREE.Group(); { const duv = new THREE.Mesh(new THREE.BoxGeometry(4, 3, .3), new THREE.MeshStandardMaterial({ color: '#8a6a5a', roughness: 1 })); duv.position.set(0, 1.5, -.75); KAPI.add(duv); const ic = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.3), new THREE.MeshBasicMaterial({ color: '#ffcf88' })); ic.position.set(0, 1.15, -.59); KAPI.add(ic); const lamba = new THREE.PointLight('#ffd7a0', 3, 6); lamba.position.set(0, 2.6, .6); KAPI.add(lamba); } KAPI.visible = false; S.add(KAPI);
+let M = null, anim = 'dur', ry = 0, hedefRy = 0, surukle = null;
+let yenile = function () { if (M) S.remove(M.g); C.aks = C.aks || []; M = insan(C); S.add(M.g); M.g.rotation.y = ry; }
+function boyut() { const w = $('sahne').clientWidth, h = $('sahne').clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', boyut);
+cv.addEventListener('pointerdown', e => { surukle = e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', e => { if (surukle == null) return; hedefRy += (e.clientX - surukle) * .012; surukle = e.clientX; }); cv.addEventListener('pointerup', () => surukle = null);
+let zum = 5.6; cv.addEventListener('wheel', e => { e.preventDefault(); zum = Math.max(2.2, Math.min(7, zum * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: false });
+let son = performance.now();
+function dongu(t) { requestAnimationFrame(dongu); const dt = Math.min(.05, (t - son) / 1000); son = t; ry += (hedefRy - ry) * Math.min(1, dt * 8); if (M) { M.g.rotation.y = ry; M.update(dt, { yuru: anim === 'yuru' ? 1 : 0, konus: anim === 'konus' || anim === 'kapi', el: anim === 'el' }); }
+  const y = 1.02 * (C.boy || 1); cam.position.set(Math.sin(.15) * zum, y + .25, Math.cos(.15) * zum); cam.lookAt(0, y, 0); R.render(S, cam); }
+document.querySelectorAll('[data-an]').forEach(b => b.onclick = () => { anim = b.dataset.an; document.querySelectorAll('[data-an]').forEach(x => x.classList.toggle('on', x === b)); KAPI.visible = anim === 'kapi'; if (anim === 'kapi') hedefRy = Math.round(hedefRy / (Math.PI * 2)) * Math.PI * 2; });
+
+// --- panel
+const BOL = [
+  ['Ten', [['renk', 'ten', TEN]]],
+  ['Saç', [['sec', 'sacTip'], ['renk', 'sac', SAC]]],
+  ['Yüz', [['sec', 'goz', null, 'Gözler'], ['renk', 'gozRenk', GOZ], ['sec', 'agiz', null, 'Ağız'], ['sec', 'sakal', null, 'Sakal / bıyık']]],
+  ['Üst', [['sec', 'ustTip'], ['renk', 'ust', KUM]]],
+  ['Ceket', [['sec', 'ceket'], ['renk', 'ceketRenk', KUM]]],
+  ['Alt', [['sec', 'altTip'], ['renk', 'alt', KUM], ['renk', 'ayak', ['#1a1a1a', '#f4f4f4', '#5a3a20', '#8a2a2a', '#2a4a8a'], 'Ayakkabı']]],
+  ['Şapka', [['sec', 'sapkaTip'], ['renk', 'sapkaRenk', KUM]]],
+  ['Gözlük', [['sec', 'gozlukTip'], ['renk', 'gozlukRenk', ['#1a1a1a', '#8a6a3a', '#c8c8c8', '#c83a2a', '#2a6ac8']]]],
+  ['Aksesuar', [['coklu', 'aks'], ['renk', 'aksRenk', KUM]]],
+];
+function bolumCiz() { const kok = $('bolumler'); kok.innerHTML = '';
+  for (const [baslik, parca] of BOL) { const h = document.createElement('h2'); h.textContent = baslik; kok.appendChild(h);
+    for (const [tur, anahtar, palet, etiket] of parca) { if (etiket) { const l = document.createElement('label'); l.textContent = etiket; kok.appendChild(l); }
+      if (tur === 'sec' || tur === 'coklu') { const d = document.createElement('div'); d.className = 'sat'; for (const [v, ad] of SECENEK[tur === 'coklu' ? 'aksesuar' : anahtar]) { const b = document.createElement('button'); b.className = 'b'; b.textContent = ad;
+          const on = tur === 'coklu' ? (C.aks || []).includes(v) : C[anahtar] === v; b.classList.toggle('on', on);
+          b.onclick = () => { if (tur === 'coklu') { C.aks = C.aks || []; C.aks = C.aks.includes(v) ? C.aks.filter(x => x !== v) : [...C.aks, v]; } else C[anahtar] = v; yenile(); bolumCiz(); }; d.appendChild(b); } kok.appendChild(d); }
+      if (tur === 'renk') { const d = document.createElement('div'); d.className = 'renk'; for (const r of palet) { const s = document.createElement('div'); s.className = 'r' + (C[anahtar] === r ? ' on' : ''); s.style.background = r; s.onclick = () => { C[anahtar] = r; yenile(); bolumCiz(); }; d.appendChild(s); }
+        const i = document.createElement('input'); i.type = 'color'; i.value = C[anahtar] || '#888888'; i.title = 'Başka renk'; i.oninput = () => { C[anahtar] = i.value; yenile(); }; i.onchange = () => bolumCiz(); d.appendChild(i); kok.appendChild(d); } } }
+  $('boy').value = C.boy || 1; $('kilo').value = C.kilo || 1; }
+$('boy').oninput = () => { C.boy = +$('boy').value; yenile(); }; $('kilo').oninput = () => { C.kilo = +$('kilo').value; yenile(); };
+const pick = a => a[Math.random() * a.length | 0];
+$('rast').onclick = () => { C = cfgCoz({ ten: pick(TEN), sac: pick(SAC.slice(0, 8)), sacTip: pick(SECENEK.sacTip)[0], goz: pick(SECENEK.goz)[0], agiz: pick(SECENEK.agiz)[0], sakal: Math.random() < .3 ? pick(SECENEK.sakal)[0] : 'yok', ust: pick(KUM), ustTip: pick(SECENEK.ustTip)[0], ceket: Math.random() < .4 ? pick(SECENEK.ceket)[0] : 'yok', ceketRenk: pick(KUM), alt: pick(KUM), altTip: pick(SECENEK.altTip)[0], sapkaTip: Math.random() < .35 ? pick(SECENEK.sapkaTip)[0] : 'yok', sapkaRenk: pick(KUM), gozlukTip: Math.random() < .3 ? pick(SECENEK.gozlukTip)[0] : 'yok', aks: Math.random() < .3 ? [pick(SECENEK.aksesuar)[0]] : [], aksRenk: pick(KUM), boy: .9 + Math.random() * .2, kilo: .9 + Math.random() * .3 }); yenile(); bolumCiz(); };
+$('sifir').onclick = () => { C = cfgCoz(KOD && HAZIR[KOD] ? HAZIR[KOD][1] : {}); yenile(); bolumCiz(); };
+
+// --- kayıt
+const durum = (t, ms = 2600) => { const d = $('durum'); d.textContent = t; d.style.display = 'block'; clearTimeout(durum.t); durum.t = setTimeout(() => d.style.display = 'none', ms); };
+const yerel = () => { try { return JSON.parse(localStorage.getItem('kg_karakterler') || '[]'); } catch (e) { return []; } };
+const kodYap = ad => (ad || 'karakter').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'karakter';
+function kimCiz() { const s = $('kimSec'); s.innerHTML = '<option value="">✨ Yeni karakter</option>' + Object.entries(HAZIR).map(([k, [ad]]) => `<option value="${k}">${ad}</option>`).join('') + LISTE.filter(t => !HAZIR[t.kod]).map(t => `<option value="${t.kod}">🎨 ${t.ad}</option>`).join(''); s.value = KOD; }
+function ustCiz() { $('ust').innerHTML = LISTE.map(t => `<button class="b${t.kod === KOD ? ' on' : ''}" data-k="${t.kod}">${t.ad}</button>`).join(''); $('ust').querySelectorAll('[data-k]').forEach(b => b.onclick = () => yukle(b.dataset.k)); }
+function yukle(kod) { KOD = kod; const t = LISTE.find(x => x.kod === kod); if (t) { C = cfgCoz(t.cfg); $('ad').value = t.ad; $('not').value = t.notlar || ''; $('kayitBilgi').textContent = `Kayıtlı · kod: ${t.kod}`; } else if (HAZIR[kod]) { C = cfgCoz(HAZIR[kod][1]); $('ad').value = HAZIR[kod][0]; $('not').value = ''; $('kayitBilgi').textContent = 'Oyundaki şu anki hali. Değiştirip kaydedersen oyunda da değişir.'; } else { C = cfgCoz({}); $('ad').value = ''; $('not').value = ''; $('kayitBilgi').textContent = ''; } yenile(); bolumCiz(); kimCiz(); ustCiz(); }
+$('kimSec').onchange = () => yukle($('kimSec').value);
+async function rpc(fn, args) { const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
+$('kaydet').onclick = async () => { const ad = $('ad').value.trim(); if (!ad) { durum('Önce bir isim yaz'); $('ad').focus(); return; } let kod = KOD || kodYap(ad); if (!KOD) { let i = 2; const b = kod; while (LISTE.some(t => t.kod === kod) || HAZIR[kod]) kod = b + '_' + i++; }
+  const kayit = { kod, ad, cfg: C, notlar: $('not').value.trim(), guncel: new Date().toISOString() };
+  const y = yerel().filter(t => t.kod !== kod); y.push(kayit); localStorage.setItem('kg_karakterler', JSON.stringify(y));
+  LISTE = LISTE.filter(t => t.kod !== kod); LISTE.push(kayit); KOD = kod; kimCiz(); ustCiz();
+  try { await rpc('kg_karakter_kaydet', { p_token: localStorage.getItem('ordekez_token'), p_kod: kod, p_ad: ad, p_cfg: C, p_notlar: kayit.notlar }); durum('✅ Kaydedildi! Oyunda görünecek.'); $('kayitBilgi').textContent = `Buluta kaydedildi · kod: ${kod}`; }
+  catch (e) { durum('💾 Bu tarayıcıya kaydedildi (veritabanı şu an kapalı)', 3500); $('kayitBilgi').textContent = `Bu tarayıcıya kaydedildi · kod: ${kod}. Veritabanı açılınca tekrar Kaydet'e bas.`; } };
+$('sil').onclick = async () => { if (!KOD || !LISTE.some(t => t.kod === KOD)) { durum('Silinecek kayıt yok'); return; } if (!confirm(`"${$('ad').value}" silinsin mi?`)) return; const kod = KOD;
+  localStorage.setItem('kg_karakterler', JSON.stringify(yerel().filter(t => t.kod !== kod))); LISTE = LISTE.filter(t => t.kod !== kod);
+  try { await rpc('kg_karakter_sil', { p_token: localStorage.getItem('ordekez_token'), p_kod: kod }); } catch (e) {} durum('🗑 Silindi'); yukle(HAZIR[kod] ? kod : ''); };
+
+// --- yüz resmi kırpma
+let YI = null, kx = .5, ky = .45; const kc = $('kirpC'), kg = kc.getContext('2d');
+function kirpCiz() { if (!YI) return; const W = 240, s = W / Math.max(YI.width, YI.height), iw = YI.width * s, ih = YI.height * s, ox = (W - iw) / 2, oy = (W - ih) / 2; kg.fillStyle = '#0c0a16'; kg.fillRect(0, 0, W, W); kg.imageSmoothingEnabled = false; kg.drawImage(YI, ox, oy, iw, ih);
+  const k = +$('kBoy').value * Math.min(iw, ih), x = ox + kx * iw - k / 2, y = oy + ky * ih - k / 2; kg.fillStyle = 'rgba(0,0,0,.5)'; kg.fillRect(0, 0, W, y); kg.fillRect(0, y + k, W, W - y - k); kg.fillRect(0, y, x, k); kg.fillRect(x + k, y, W - x - k, k); kg.strokeStyle = '#ffd36a'; kg.lineWidth = 2; kg.strokeRect(x, y, k, k); kirpCiz.g = { ox, oy, iw, ih, k }; }
+$('yuzDosya').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { YI = im; kx = .5; ky = .45; $('kirp').style.display = 'block'; kirpCiz(); }; im.src = r.result; }; r.readAsDataURL(f); };
+$('kBoy').oninput = kirpCiz; let kS = null;
+kc.addEventListener('pointerdown', e => { kS = [e.offsetX, e.offsetY, kx, ky]; kc.setPointerCapture(e.pointerId); }); kc.addEventListener('pointermove', e => { if (!kS || !kirpCiz.g) return; const G = kirpCiz.g; kx = Math.max(0, Math.min(1, kS[2] + (e.offsetX - kS[0]) / G.iw)); ky = Math.max(0, Math.min(1, kS[3] + (e.offsetY - kS[1]) / G.ih)); kirpCiz(); }); kc.addEventListener('pointerup', () => kS = null);
+$('yuzUygula').onclick = () => { if (!YI) { durum('Önce bir resim seç'); return; } const G = kirpCiz.g, sc = YI.width / G.iw, k = G.k * sc, sx = kx * YI.width - k / 2, sy = ky * YI.height - k / 2, o = document.createElement('canvas'); o.width = o.height = 40; const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(YI, sx, sy, k, k, 0, 0, 40, 40); C.yuzResim = o.toDataURL('image/png'); yuzOnCiz(); yenile(); durum('Yüz uygulandı'); };
+$('yuzKaldir').onclick = () => { delete C.yuzResim; yuzOnCiz(); yenile(); };
+function yuzOnCiz() { const i = $('yuzOn'); if (C.yuzResim) { i.src = C.yuzResim; i.style.display = 'block'; } else i.style.display = 'none'; }
+const eskiYenile = yenile; yenile = function () { eskiYenile(); yuzOnCiz(); };
+boyut(); yenile(); bolumCiz(); kimCiz(); requestAnimationFrame(dongu);
+karakterleriGetir().then(l => { LISTE = l; kimCiz(); ustCiz(); });
+window.__KY = { get C() { return C; }, yukle, get LISTE() { return LISTE; } };
+</script>
+</body>
+</html>
