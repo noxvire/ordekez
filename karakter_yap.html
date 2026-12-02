@@ -55,14 +55,14 @@ label{display:block;color:#a89cc8;margin-top:6px}input[type=range]{width:100%}
 </div>
 <script type="module">
 import * as THREE from './three-uzay.js';
-import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=2';
+import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=3';
 const $ = id => document.getElementById(id);
 if (localStorage.getItem('ordekez_yon') !== '1') $('kilit').style.display = 'flex';
 
 // oyundaki karakterlerin şu anki görünümleri (başlangıç noktası)
 const HAZIR = {
   erdi: ['Erdi', { ten: '#e7a17d', sac: '#141210', sacTip: 'kivircik', ust: '#18181c', ustTip: 'vyaka', alt: '#2a2a34', ayak: '#111111', yuzResim: 'yuz/erdi.png' }],
-  zeynep: ['Zeynep', { ust: '#e8e0d0', alt: '#5a4a7a', sac: '#2a1a10', ten: '#f0c8a0' }],
+  zeynep: ['Zeynep', { ten: '#f6c4b2', sac: '#2a1a17', sacTip: 'dalgali', ust: '#141216', ustTip: 'uzunkol', alt: '#2a2630', ayak: '#1a1a1a', yuzResim: 'yuz/zeynep.png' }],
   nermin: ['Nermin Teyze', { ust: '#8a6a7a', alt: '#4a3a3a', etek: '#5a4a5a', sac: '#c8c8c8', ten: '#e8c0a0', basortu: '#b8a8c8', gozluk: '#3a2a20', hirka: '#a87a5a', baston: true }],
   onuc: ['No:13\'teki kadın', { ust: '#1a1a22', alt: '#1a1a22', etek: '#1a1a22', sac: '#0a0a0a', ten: '#e8e0e0', uzunSac: true }],
   husnu: ['Fırıncı Hüsnü', { ust: '#e8e8e0', alt: '#3a3a3a', sac: '#c8c8c8', ten: '#d8a070', biyik: true, onluk: '#f4f4ee' }],

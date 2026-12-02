@@ -5,7 +5,7 @@
 import * as THREE from './three-uzay.js';
 
 export const SECENEK = {
-  sacTip: [['kisa', 'Kısa'], ['uzun', 'Uzun'], ['atkuyrugu', 'At kuyruğu'], ['topuz', 'Topuz'], ['kivircik', 'Kıvırcık'], ['yan', 'Yana taranmış'], ['mohikan', 'Mohikan'], ['kel', 'Kel']],
+  sacTip: [['kisa', 'Kısa'], ['uzun', 'Uzun'], ['dalgali', 'Uzun dalgalı'], ['atkuyrugu', 'At kuyruğu'], ['topuz', 'Topuz'], ['kivircik', 'Kıvırcık'], ['yan', 'Yana taranmış'], ['mohikan', 'Mohikan'], ['kel', 'Kel']],
   sakal: [['yok', 'Yok'], ['biyik', 'Bıyık'], ['kirli', 'Kirli sakal'], ['sakal', 'Sakal'], ['keci', 'Keçi sakalı']],
   goz: [['nokta', 'Nokta'], ['buyuk', 'Büyük'], ['yorgun', 'Yorgun'], ['kizgin', 'Kızgın'], ['mutlu', 'Mutlu']],
   agiz: [['duz', 'Düz'], ['gulumse', 'Gülümseyen'], ['uzgun', 'Üzgün'], ['saskin', 'Şaşkın']],
@@ -66,6 +66,7 @@ export function insan(cfg0 = {}) {
   if (st !== 'kel' && st !== 'mohikan') { k(.34, .12, .32, 0, .42, -.01, sac, bas); k(.34, .26, .08, 0, .28, -.13, sac, bas); }
   if (st === 'kel') { /* kel */ }
   if (st === 'uzun') { k(.36, .52, .1, 0, .1, -.16, sac, bas); k(.06, .34, .26, -.18, .2, -.02, sac, bas); k(.06, .34, .26, .18, .2, -.02, sac, bas); }
+  if (st === 'dalgali') { k(.42, .16, .38, 0, .45, -.03, sac, bas); k(.44, .74, .14, 0, .02, -.17, sac, bas); for (const x of [-1, 1]) { k(.09, .5, .3, x * .2, .14, -.03, sac, bas); k(.08, .34, .12, x * .23, -.24, .02, sac, bas); } k(.12, .06, .04, -.08, .38, .15, sac, bas); k(.12, .06, .04, .08, .38, .15, sac, bas); sacUst = .53; }
   if (st === 'atkuyrugu') { k(.1, .1, .1, 0, .36, -.2, sac, bas); k(.09, .32, .09, 0, .16, -.24, sac, bas); }
   if (st === 'topuz') { k(.16, .14, .16, 0, .55, -.06, sac, bas); sacUst = .62; }
   if (st === 'kivircik') { k(.44, .2, .4, 0, .44, -.02, sac, bas); k(.44, .3, .14, 0, .28, -.15, sac, bas); k(.05, .2, .3, -.2, .28, -.02, sac, bas); k(.05, .2, .3, .2, .28, -.02, sac, bas); sacUst = .54; }
