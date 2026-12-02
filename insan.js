@@ -7,13 +7,13 @@ export const SECENEK = {
   goz: [['nokta', 'Nokta'], ['buyuk', 'Büyük'], ['kirpik', 'Kirpikli'], ['yorgun', 'Yorgun'], ['kizgin', 'Kızgın'], ['mutlu', 'Mutlu'], ['kapali', 'Kapalı'], ['sasi', 'Şaşı']],
   agiz: [['duz', 'Düz'], ['gulumse', 'Gülümseyen'], ['sirit', 'Sırıtan'], ['uzgun', 'Üzgün'], ['saskin', 'Şaşkın'], ['dil', 'Dil çıkaran'], ['ruj', 'Ruj']],
   yuzEk: [['yanak', 'Allık'], ['cil', 'Çil'], ['yara', 'Yara izi'], ['ben', 'Ben']],
-  ustTip: [['uzunkol', 'Uzun kollu'], ['tisort', 'Tişört'], ['atlet', 'Atlet'], ['vyaka', 'V yaka gömlek'], ['gomlek', 'Gömlek'], ['kazak', 'Kazak'], ['balikci', 'Balıkçı yaka'], ['kapusonlu', 'Kapüşonlu'], ['forma', 'Forma'], ['cizgili', 'Çizgili'], ['elbise', 'Elbise']],
+  ustTip: [['uzunkol', 'Uzun kollu'], ['tisort', 'Tişört'], ['atlet', 'Atlet'], ['vyaka', 'V yaka gömlek'], ['acikGomlek', 'Açık gömlek'], ['gomlek', 'Gömlek'], ['kazak', 'Kazak'], ['balikci', 'Balıkçı yaka'], ['kapusonlu', 'Kapüşonlu'], ['forma', 'Forma'], ['cizgili', 'Çizgili'], ['elbise', 'Elbise']],
   ceket: [['yok', 'Yok'], ['ceket', 'Ceket'], ['takim', 'Takım + kravat'], ['deri', 'Deri ceket'], ['hirka', 'Hırka'], ['yelek', 'Yelek'], ['mont', 'Şişme mont'], ['palto', 'Uzun palto'], ['onluk', 'Önlük'], ['onluk2', 'Mutfak önlüğü']],
   altTip: [['pantolon', 'Pantolon'], ['esofman', 'Eşofman'], ['sort', 'Şort'], ['etek', 'Etek'], ['uzunEtek', 'Uzun etek']],
   ayakTip: [['ayakkabi', 'Ayakkabı'], ['bot', 'Bot'], ['spor', 'Spor ayakkabı'], ['terlik', 'Terlik']],
   sapkaTip: [['yok', 'Yok'], ['kep', 'Kep'], ['tersKep', 'Ters kep'], ['bere', 'Bere'], ['fotr', 'Fötr'], ['kovboy', 'Kovboy'], ['bandana', 'Bandana'], ['asci', 'Aşçı şapkası'], ['tac', 'Taç'], ['kask', 'Kask'], ['parti', 'Parti şapkası'], ['basortu', 'Başörtüsü']],
   gozlukTip: [['yok', 'Yok'], ['normal', 'Gözlük'], ['kalin', 'Kalın çerçeve'], ['yuvarlak', 'Yuvarlak'], ['gunes', 'Güneş gözlüğü'], ['tekGoz', 'Göz bandı']],
-  aksesuar: [['kulaklik', 'Kulaklık'], ['atki', 'Atkı'], ['kravat', 'Kravat'], ['papyon', 'Papyon'], ['kolye', 'Kolye'], ['kupe', 'Küpe'], ['maske', 'Maske'], ['kediKulak', 'Kedi kulağı'], ['canta', 'Sırt çantası'], ['belCanta', 'Bel çantası'], ['saat', 'Kol saati'], ['baston', 'Baston'], ['telefon', 'Elde telefon'], ['kahve', 'Elde kahve']],
+  aksesuar: [['kulaklik', 'Kulaklık'], ['atki', 'Atkı'], ['kravat', 'Kravat'], ['papyon', 'Papyon'], ['kolye', 'Kolye'], ['hacKolye', 'Haç kolye'], ['zincir', 'Zincir'], ['yuzuk', 'Yüzük'], ['kupe', 'Küpe'], ['maske', 'Maske'], ['kediKulak', 'Kedi kulağı'], ['canta', 'Sırt çantası'], ['belCanta', 'Bel çantası'], ['saat', 'Kol saati'], ['baston', 'Baston'], ['telefon', 'Elde telefon'], ['kahve', 'Elde kahve']],
 };
 export const VARSAYILAN = { ten: '#e8b890', sac: '#2a1a10', sacTip: 'kisa', ust: '#3a5a8a', ust2: '#e8e0d0', ustTip: 'uzunkol', ceket: 'yok', ceketRenk: '#5a4a3a', alt: '#2a2a3a', altTip: 'pantolon', ayak: '#1a1a1a', ayakTip: 'ayakkabi', sakal: 'yok', goz: 'nokta', gozRenk: '#111111', agiz: 'duz', yuzEk: [], sapkaTip: 'yok', sapkaRenk: '#3a3a3a', gozlukTip: 'yok', gozlukRenk: '#2a2a2a', aks: [], aksRenk: '#c83a2a', boy: 1, kilo: 1 };
 
@@ -39,16 +39,16 @@ export function cfgCoz(c0 = {}) {
 
 // piksel dokular (saç teli, kumaş)
 const DOKU = {};
-function renkDoku(hex, tur) { const key = hex + tur; if (DOKU[key]) return DOKU[key]; const N = 8, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), b = new THREE.Color(hex), h = {}; b.getHSL(h);
+function renkDoku(hex, tur, hl) { const key = hex + tur + (hl || ''); if (DOKU[key]) return DOKU[key]; const N = 8, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), b = new THREE.Color(hex), h = {}; b.getHSL(h);
   let s = 7; for (const ch of key) s = (s * 31 + ch.charCodeAt(0)) | 0; const r = () => ((s = (Math.imul(s, 1103515245) + 12345) | 0) >>> 0) / 4294967296;
-  for (let x = 0; x < N; x++) { const ser = (r() - .5) * (tur === 'sac' ? .12 : .03); for (let y = 0; y < N; y++) { const v = tur === 'sac' ? ser + (r() - .5) * .07 : (r() - .5) * .03; const cc = new THREE.Color().setHSL(h.h, h.s, Math.max(0, Math.min(1, h.l + v))); g.fillStyle = '#' + cc.getHexString(); g.fillRect(x, y, 1, 1); } }
+  for (let x = 0; x < N; x++) { const ser = (r() - .5) * (tur === 'sac' ? .12 : .03); for (let y = 0; y < N; y++) { const v = tur === 'sac' ? ser + (r() - .5) * .07 : (r() - .5) * .03; const cc = new THREE.Color().setHSL(h.h, h.s, Math.max(0, Math.min(1, h.l + v))); g.fillStyle = hl && r() < .3 ? hl : '#' + cc.getHexString(); g.fillRect(x, y, 1, 1); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return DOKU[key] = t; }
 function dokuAl(src) { if (DOKU[src]) return DOKU[src]; const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return DOKU[src] = t; }
 function shade(hex, a) { const c = new THREE.Color(hex), h = {}; c.getHSL(h); c.setHSL(h.h, h.s, Math.max(0, Math.min(1, h.l + a))); return '#' + c.getHexString(); }
 
 export function insan(cfg0 = {}) {
   const c = cfgCoz(cfg0), g = new THREE.Group(), govde = new THREE.Group(); g.add(govde);
-  const MC = {}, M = (col, tur) => { const key = col + (tur || ''); return MC[key] || (MC[key] = new THREE.MeshStandardMaterial(tur ? { color: '#ffffff', map: renkDoku(col, tur), roughness: .9 } : { color: col, roughness: .9 })); };
+  const MC = {}, M = (col, tur) => { const key = col + (tur || ''); return MC[key] || (MC[key] = new THREE.MeshStandardMaterial(tur ? { color: '#ffffff', map: renkDoku(col, tur, tur === 'sac' ? c.sac2 : null), roughness: .9 } : { color: col, roughness: .9 })); };
   const ten = M(c.ten), ust = M(c.ust, 'kumas'), alt = M(c.alt, 'kumas'), ayak = M(c.ayak), sac = M(c.sac, 'sac');
   const k = (w, h, d, x, y, z, m, p = govde) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; p.add(b); return b; };
   const pv = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); govde.add(p); return p; };
@@ -69,6 +69,7 @@ export function insan(cfg0 = {}) {
   if (ut === 'forma') { k(.2, .2, .02, 0, 1.24, on + .005, u2); }
   if (ut === 'cizgili') for (let i = 0; i < 4; i++) k(uw + .005, .05, ud + .005, 0, .98 + i * .15, 0, u2);
   if (ut === 'atlet') k(.26, .14, .02, 0, 1.46, on + .002, ten);
+  if (ut === 'acikGomlek') { k(.18, .64, .02, 0, 1.2, on + .003, ten); k(.09, .1, .05, -.11, 1.5, on + .005, ust); k(.09, .1, .05, .11, 1.5, on + .005, ust); k(.025, .62, .03, -.095, 1.2, on + .008, M(shade(c.ust, -.12))); k(.025, .62, .03, .095, 1.2, on + .008, M(shade(c.ust, -.12))); }
   if (c.altTip === 'etek' || c.altTip === 'uzunEtek' || ut === 'elbise') { const L = c.altTip === 'uzunEtek' ? .82 : .56, renk = ut === 'elbise' ? ust : alt; k(.5 * W, L, .32 * Math.min(1.2, W), 0, .9 - L / 2, 0, renk); }
   const ck = c.ceket, CR = c.ceketRenk || '#5a4a3a', cm = ck === 'deri' ? new THREE.MeshStandardMaterial({ color: CR, roughness: .35, metalness: .15 }) : M(CR, 'kumas');
   if (ck === 'yelek') { k(uw + .02, .52, ud + .02, 0, 1.24, -.005, cm); k(.16, .5, .02, 0, 1.24, on + .012, ust); }
@@ -84,6 +85,7 @@ export function insan(cfg0 = {}) {
   const kL = pv(-(uw / 2 + .08 + mk / 2), 1.5), kR = pv(uw / 2 + .08 + mk / 2, 1.5);
   for (const kk of [kL, kR]) { if (kolsuz) k(.12, .62, .14, 0, -.3, 0, ten, kk); else if (kisaKol) { k(.13, .26, .15, 0, -.12, 0, kolM, kk); k(.11, .36, .13, 0, -.43, 0, ten, kk); } else k(.13 + mk, .62, .15 + mk, 0, -.3, 0, kolM, kk); k(.12, .12, .13, 0, -.66, 0, ten, kk); }
   if (aks.includes('saat')) k(.135, .05, .145, 0, -.56, 0, M('#d8b040'), kL);
+  if (aks.includes('yuzuk')) { const ym = new THREE.MeshStandardMaterial({ color: '#c8c8d0', roughness: .3, metalness: .7 }); for (const kk of [kL, kR]) k(.13, .03, .14, 0, -.7, 0, ym, kk); }
   if (aks.includes('telefon')) { k(.08, .14, .02, 0, -.72, .08, M('#1a1a1a'), kR); k(.06, .11, .005, 0, -.72, .092, new THREE.MeshBasicMaterial({ color: '#7ac8ff' }), kR); }
   if (aks.includes('kahve')) { k(.08, .12, .08, 0, -.75, .07, M('#f4f0e8'), kR); k(.085, .04, .085, 0, -.7, .07, M('#6a4a2a'), kR); }
   if (aks.includes('baston')) k(.04, .92, .04, 0, -1.0, .06, M('#5a3a20'), kR);
@@ -174,6 +176,7 @@ export function insan(cfg0 = {}) {
   if (aks.includes('atki')) { k(.34, .1, .32, 0, 1.5, 0, am); k(.1, .3, .04, .08, 1.32, on + .03, am); }
   if (aks.includes('kravat') && ck !== 'takim') { k(.06, .44, .02, 0, 1.28, on + .012, am); k(.08, .06, .02, 0, 1.5, on + .012, am); }
   if (aks.includes('papyon')) { k(.06, .05, .03, -.04, 1.5, on + .015, am); k(.06, .05, .03, .04, 1.5, on + .015, am); k(.025, .03, .035, 0, 1.5, on + .015, M(shade(AR, -.2))); }
+  if (aks.includes('hacKolye') || aks.includes('zincir')) { const zm = new THREE.MeshStandardMaterial({ color: '#c8c8d0', roughness: .3, metalness: .7 }); k(.02, .2, .02, -.06, 1.43, on + .012, zm); k(.02, .2, .02, .06, 1.43, on + .012, zm); k(.1, .02, .02, 0, 1.33, on + .012, zm); if (aks.includes('hacKolye')) { const hm = M('#e8d8b0'); k(.025, .09, .02, 0, 1.27, on + .014, hm); k(.07, .02, .02, 0, 1.29, on + .014, hm); } }
   if (aks.includes('kolye')) { k(.18, .015, .02, 0, 1.46, on + .01, M('#e8c040')); k(.04, .05, .02, 0, 1.42, on + .012, M('#e8c040')); }
   if (aks.includes('canta')) { k(.34 * W, .42, .14, 0, 1.18, -on - .07, am); k(.04, .5, .03, -.12, 1.25, on + .01, M(shade(AR, -.3))); k(.04, .5, .03, .12, 1.25, on + .01, M(shade(AR, -.3))); }
   if (aks.includes('belCanta')) { k(.26, .1, .08, 0, .92, on + .04, am); k(uw + .01, .03, ud + .01, 0, .93, 0, M(shade(AR, -.3))); }

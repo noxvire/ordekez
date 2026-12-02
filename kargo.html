@@ -58,7 +58,7 @@ canvas#oyun{display:block;width:100vw;height:100vh;image-rendering:pixelated;ima
   <button class="btn" id="bDevam" style="width:100%">▶ DEVAM</button><button class="btn alt" id="bCik" style="width:100%">KAYDET VE ÇIK</button></div></div>
 <script type="module">
 import * as THREE from './three-uzay.js';
-import { insan, karakterleriGetir } from './insan.js?v=4';
+import { insan, karakterleriGetir } from './insan.js?v=5';
 const $ = id => document.getElementById(id);
 
 /* ============ AYARLAR / KAYIT ============ */
@@ -855,7 +855,7 @@ function tasarimUygula(liste) { TASARIMLAR = liste || []; const bul = kod => TAS
   for (const t of TASARIMLAR) { if (KISI[t.kod]) { KISI[t.kod].gor = t.cfg; if (t.ad) KISI[t.kod].ad = t.ad; } else if (t.kod !== 'mudur' && t.kod !== 'depocu') serbest.push(t); }
   if (DEPOCU) DEPOCU.kod = 'depocu';
   for (const n of NPCLER) { const t = bul(n.kod || '-'); if (!t) continue; const d = insan(t.cfg); d.g.position.copy(n.d.g.position); d.g.rotation.copy(n.d.g.rotation); scene.remove(n.d.g); scene.add(d.g); n.d = d; if (t.ad) n.ad = t.ad; isimEtiket(d, n.ad); }
-  if (serbest.length) YAYA.forEach((w, i) => { const t = serbest[i % serbest.length], d = insan(t.cfg); d.g.traverse(o => { o.castShadow = false; }); d.g.visible = w.d.g.visible; d.g.position.copy(w.d.g.position); d.g.rotation.copy(w.d.g.rotation); scene.remove(w.d.g); scene.add(d.g); w.d = d; w.ad = t.ad; isimEtiket(d, t.ad); }); }
+  if (serbest.length) YAYA.forEach((w, i) => { if (i >= serbest.length) return; const t = serbest[i], d = insan(t.cfg); d.g.traverse(o => { o.castShadow = false; }); d.g.visible = w.d.g.visible; d.g.position.copy(w.d.g.position); d.g.rotation.copy(w.d.g.rotation); scene.remove(w.d.g); scene.add(d.g); w.d = d; w.ad = t.ad; isimEtiket(d, t.ad); }); }
 /* ============ ACİL KOLİLER ============ */
 let acilT = 0; function acilGuncelle(dt) { if (DUR || PCACIK || DLG.acik) return; let var_ = false; for (const k of ST.yuk) if (k.acil && k.kalan > 0) { k.kalan = Math.max(0, k.kalan - dt); var_ = true; if (k.kalan === 0) toast(`⏱ ${k.icerik} gecikti! Ücret -%30`, 3000); } acilT -= dt; if (var_ && acilT <= 0) { acilT = 1; gorevCiz(); } }
 /* ============ YAYALAR (geçici modeller; NPC tipleri gelince değişecek) ============ */

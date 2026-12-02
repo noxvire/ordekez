@@ -55,7 +55,7 @@ label{display:block;color:#a89cc8;margin-top:6px}input[type=range]{width:100%}
 </div>
 <script type="module">
 import * as THREE from './three-uzay.js';
-import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=4';
+import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=5';
 const $ = id => document.getElementById(id);
 if (localStorage.getItem('ordekez_yon') !== '1') $('kilit').style.display = 'flex';
 
@@ -100,7 +100,7 @@ document.querySelectorAll('[data-an]').forEach(b => b.onclick = () => { anim = b
 // --- panel
 const BOL = [
   ['Ten', [['renk', 'ten', TEN]]],
-  ['Saç', [['sec', 'sacTip'], ['renk', 'sac', SAC]]],
+  ['Saç', [['sec', 'sacTip'], ['renk', 'sac', SAC], ['renk', 'sac2', ['', '#d8b07a', '#f0e0a0', '#a8a8b0', '#c83a2a', '#e86aa8', '#4a6ae8'], 'Röfle (açık tutamlar)']]],
   ['Yüz', [['sec', 'goz', null, 'Gözler'], ['renk', 'gozRenk', GOZ], ['sec', 'agiz', null, 'Ağız'], ['sec', 'sakal', null, 'Sakal / bıyık'], ['coklu', 'yuzEk', null, 'Detaylar']]],
   ['Üst', [['sec', 'ustTip'], ['renk', 'ust', KUM], ['renk', 'ust2', KUM, 'İkinci renk (yaka, çizgi, forma)']]],
   ['Ceket', [['sec', 'ceket'], ['renk', 'ceketRenk', KUM]]],
@@ -115,7 +115,7 @@ function bolumCiz() { const kok = $('bolumler'); kok.innerHTML = '';
       if (tur === 'sec' || tur === 'coklu') { const d = document.createElement('div'); d.className = 'sat'; for (const [v, ad] of SECENEK[anahtar === 'aks' ? 'aksesuar' : anahtar]) { const b = document.createElement('button'); b.className = 'b'; b.textContent = ad;
           const on = tur === 'coklu' ? (C[anahtar] || []).includes(v) : C[anahtar] === v; b.classList.toggle('on', on);
           b.onclick = () => { if (tur === 'coklu') { const L = C[anahtar] || []; C[anahtar] = L.includes(v) ? L.filter(x => x !== v) : [...L, v]; } else C[anahtar] = v; yenile(); bolumCiz(); }; d.appendChild(b); } kok.appendChild(d); }
-      if (tur === 'renk') { const d = document.createElement('div'); d.className = 'renk'; for (const r of palet) { const s = document.createElement('div'); s.className = 'r' + (C[anahtar] === r ? ' on' : ''); s.style.background = r; s.onclick = () => { C[anahtar] = r; yenile(); bolumCiz(); }; d.appendChild(s); }
+      if (tur === 'renk') { const d = document.createElement('div'); d.className = 'renk'; for (const r of palet) { const s = document.createElement('div'); s.className = 'r' + ((C[anahtar] || '') === r ? ' on' : ''); s.style.background = r || '#0c0a16'; if (!r) { s.textContent = '✕'; s.title = 'Yok'; s.style.cssText += ';color:#f4ead8;text-align:center;line-height:20px;font-size:14px'; } s.onclick = () => { C[anahtar] = r; yenile(); bolumCiz(); }; d.appendChild(s); }
         const i = document.createElement('input'); i.type = 'color'; i.value = C[anahtar] || '#888888'; i.title = 'Başka renk'; i.oninput = () => { C[anahtar] = i.value; yenile(); }; i.onchange = () => bolumCiz(); d.appendChild(i); kok.appendChild(d); } } }
   $('boy').value = C.boy || 1; $('kilo').value = C.kilo || 1; }
 $('boy').oninput = () => { C.boy = +$('boy').value; yenile(); }; $('kilo').oninput = () => { C.kilo = +$('kilo').value; yenile(); };
