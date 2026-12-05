@@ -55,7 +55,7 @@ label{display:block;color:#a89cc8;margin-top:6px}input[type=range]{width:100%}
 </div>
 <script type="module">
 import * as THREE from './three-uzay.js';
-import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=5';
+import { insan, SECENEK, VARSAYILAN, cfgCoz, karakterleriGetir, SB_URL, SB_KEY } from './insan.js?v=6';
 const $ = id => document.getElementById(id);
 if (localStorage.getItem('ordekez_yon') !== '1') $('kilit').style.display = 'flex';
 
@@ -69,7 +69,7 @@ const HAZIR = {
   yusuf: ['Yusuf Amca (örnek)', { ust: '#5a4a3a', alt: '#2a2a3a', sac: '#a8a8a8', ten: '#d8a070', biyik: true }],
   selin: ['Selin (örnek)', { ust: '#c86a8a', alt: '#2a2a3a', sac: '#5a3a20', ten: '#f0c8a0' }],
   mudur: ['Müdür', { ust: '#e8e0d0', yelek: '#e8a020', alt: '#2a2a3a', sac: '#3a3a3a', biyik: true }],
-  kasiyer: ['ediskywalker', { ten: '#f0c8a0', sac: '#3a2216', sacTip: 'atkuyrugu', goz: 'kirpik', gozRenk: '#3a2a1a', agiz: 'gulumse', yuzEk: ['yanak'], ust: '#f4f0e8', ustTip: 'uzunkol', ceket: 'yelek', ceketRenk: '#1a6a3a', alt: '#2a2a32', aks: ['kupe'], boy: .95 }],
+  kasiyer: ['ediskywalker', { ten: '#f2cdb0', sac: '#4a2a1a', sac2: '#8a5a3a', sacTip: 'kahkulUzun', goz: 'kirpik', gozRenk: '#5a3a20', agiz: 'gulumse', yuzEk: ['yanak'], ust: '#f4f0e8', ustTip: 'uzunkol', ceket: 'yelek', ceketRenk: '#1a6a3a', alt: '#2a2a32', aks: ['kupe'], boy: .95 }],
   depocu: ['Depocu', { ust: '#3a3a3a', yelek: '#e8a020', alt: '#3a4a6a', sac: '#1a1008', sapka: '#c83a2a' }],
 };
 const TEN = ['#f6d8c0', '#f0c8a0', '#e8b890', '#d8a070', '#c08060', '#a06848', '#7a4a30', '#5a3424'];

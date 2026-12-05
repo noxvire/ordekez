@@ -119,22 +119,24 @@ export function insan(cfg0 = {}) {
   if (c.yuzResim) { const y = new THREE.Mesh(new THREE.PlaneGeometry(.32, .34), new THREE.MeshStandardMaterial({ map: dokuAl(c.yuzResim), roughness: .9 })); y.position.set(0, .22, .1505); bas.add(y); }
   else {
     const G = c.goz;
-    if (G === 'buyuk' || G === 'kirpik') { k(.08, .08, .02, -.075, gy, gz, M('#ffffff'), bas); k(.08, .08, .02, .075, gy, gz, M('#ffffff'), bas); k(.045, .05, .02, -.07, gy - .005, gz + .005, gzM, bas); k(.045, .05, .02, .07, gy - .005, gz + .005, gzM, bas); if (G === 'kirpik') for (const x of [-1, 1]) { k(.1, .02, .02, x * .08, gy + .045, gz + .006, M('#111'), bas); k(.02, .03, .02, x * .13, gy + .05, gz + .006, M('#111'), bas); } }
+    if (G === 'kirpik') { for (const x of [-1, 1]) { k(.07, .045, .02, x * .072, gy - .005, gz, M('#f8f4f0'), bas); k(.034, .045, .02, x * .068, gy - .005, gz + .004, gzM, bas); k(.012, .012, .02, x * .062, gy + .006, gz + .008, M('#ffffff'), bas); k(.08, .014, .02, x * .074, gy + .024, gz + .006, M('#1a1210'), bas); k(.018, .014, .02, x * .118, gy + .032, gz + .006, M('#1a1210'), bas); } }
+    else if (G === 'buyuk') { k(.08, .08, .02, -.075, gy, gz, M('#ffffff'), bas); k(.08, .08, .02, .075, gy, gz, M('#ffffff'), bas); k(.045, .05, .02, -.07, gy - .005, gz + .005, gzM, bas); k(.045, .05, .02, .07, gy - .005, gz + .005, gzM, bas); }
     else if (G === 'yorgun') { for (const x of [-1, 1]) { k(.06, .03, .02, x * .07, gy - .01, gz, gzM, bas); k(.07, .02, .02, x * .07, gy + .02, gz + .002, M(shade(c.ten, -.25)), bas); } }
     else if (G === 'mutlu' || G === 'kapali') { k(.06, .02, .02, -.07, gy, gz, gzM, bas); k(.06, .02, .02, .07, gy, gz, gzM, bas); }
     else if (G === 'sasi') { k(.05, .05, .02, -.05, gy, gz, gzM, bas); k(.05, .05, .02, .05, gy, gz, gzM, bas); }
     else { k(.05, .05, .02, -.07, gy, gz, gzM, bas); k(.05, .05, .02, .07, gy, gz, gzM, bas); }
     if (G === 'kizgin') { const r = k(.08, .025, .02, -.07, gy + .05, gz, sac, bas); r.rotation.z = -.35; const l = k(.08, .025, .02, .07, gy + .05, gz, sac, bas); l.rotation.z = .35; }
+    else if (G === 'kirpik') { const kz = M(shade(c.sac, -.05)); for (const x of [-1, 1]) { const b = k(.07, .012, .02, x * .075, gy + .06, gz, kz, bas); b.rotation.z = x * -.12; } }
     else { k(.07, .02, .02, -.07, gy + .055, gz, sac, bas); k(.07, .02, .02, .07, gy + .055, gz, sac, bas); }
-    const A = c.agiz, dudak = M(A === 'ruj' ? '#c8283a' : '#8a4a3a');
-    if (A === 'gulumse') { k(.1, .025, .02, 0, .13, gz, dudak, bas); k(.025, .025, .02, -.06, .145, gz, dudak, bas); k(.025, .025, .02, .06, .145, gz, dudak, bas); }
+    const A = c.agiz, dudak = M(A === 'ruj' ? '#c8283a' : '#' + new THREE.Color(c.ten).lerp(new THREE.Color('#b04a4a'), .55).getHexString());
+    if (A === 'gulumse') { k(.07, .016, .02, 0, .135, gz, dudak, bas); k(.016, .016, .02, -.042, .143, gz, dudak, bas); k(.016, .016, .02, .042, .143, gz, dudak, bas); }
     else if (A === 'sirit') { k(.14, .05, .02, 0, .13, gz, M('#3a1a1a'), bas); k(.12, .02, .021, 0, .145, gz, M('#f4f4f4'), bas); }
     else if (A === 'uzgun') { k(.1, .025, .02, 0, .14, gz, dudak, bas); k(.025, .025, .02, -.06, .125, gz, dudak, bas); k(.025, .025, .02, .06, .125, gz, dudak, bas); }
     else if (A === 'saskin') k(.05, .05, .02, 0, .13, gz, M('#3a1a1a'), bas);
     else if (A === 'dil') { k(.1, .025, .02, 0, .14, gz, dudak, bas); k(.05, .05, .02, .02, .11, gz + .004, M('#e86a7a'), bas); }
     else if (A === 'ruj') k(.09, .035, .02, 0, .135, gz, dudak, bas);
     else k(.1, .025, .02, 0, .13, gz, dudak, bas);
-    if (yuzEk.includes('yanak')) { k(.05, .03, .02, -.11, .18, gz - .002, M('#e88a8a'), bas); k(.05, .03, .02, .11, .18, gz - .002, M('#e88a8a'), bas); }
+    if (yuzEk.includes('yanak')) { const yc = new THREE.Color(c.ten).lerp(new THREE.Color('#ff8a9a'), .35); for (const x of [-1, 1]) k(.045, .022, .02, x * .105, .185, gz - .003, M('#' + yc.getHexString()), bas); }
     if (yuzEk.includes('cil')) for (const [x, y] of [[-.1, .2], [-.12, .18], [-.08, .185], [.1, .2], [.12, .18], [.08, .185]]) k(.012, .012, .02, x, y, gz, M(shade(c.ten, -.25)), bas);
     if (yuzEk.includes('ben')) k(.015, .015, .02, .07, .16, gz + .002, M('#3a2010'), bas);
   }

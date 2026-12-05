@@ -82,7 +82,7 @@ canvas#oyun{display:block;width:100vw;height:100vh;image-rendering:pixelated;ima
   <button class="btn" id="bDevam" style="width:100%">▶ DEVAM</button><button class="btn alt" id="bCik" style="width:100%">KAYDET · ANA MENÜ</button></div></div>
 <script type="module">
 import * as THREE from './three-uzay.js';
-import { insan, karakterleriGetir } from './insan.js?v=5';
+import { insan, karakterleriGetir } from './insan.js?v=6';
 const $ = id => document.getElementById(id);
 
 /* ============ AYARLAR / KAYIT ============ */
@@ -918,7 +918,7 @@ function odaKur(w, d, yuk, duvar, zemin, tavan) { const g = new THREE.Group(), x
   k(w, .1, d, 0, -.05, 0, zemin); k(w, .1, d, 0, yuk + .05, 0, tavan); k(w, yuk, .2, 0, yuk / 2, z0 - .1, duvar); k(w, yuk, .2, 0, yuk / 2, -z0 + .1, duvar); k(.2, yuk, d, x0 - .1, yuk / 2, 0, duvar); k(.2, yuk, d, -x0 + .1, yuk / 2, 0, duvar);
   m.k = k; m.M = M; m.isik = (x, y, z, renk, guc) => { const L = [OX + x, y, OZ + z, 2, renk, guc]; m.lamba.push(L); }; return m; }
 function dokuKare(a, b, n = 8) { const c = document.createElement('canvas'); c.width = c.height = n * 8; const g = c.getContext('2d'); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * 8, j * 8, 8, 8); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
-const KASIYER_GOR = { ten: '#f0c8a0', sac: '#3a2216', sacTip: 'atkuyrugu', goz: 'kirpik', gozRenk: '#3a2a1a', agiz: 'gulumse', yuzEk: ['yanak'], ust: '#f4f0e8', ustTip: 'uzunkol', ceket: 'yelek', ceketRenk: '#1a6a3a', alt: '#2a2a32', aks: ['kupe'], boy: .95 };
+const KASIYER_GOR = { ten: '#f2cdb0', sac: '#4a2a1a', sac2: '#8a5a3a', sacTip: 'kahkulUzun', goz: 'kirpik', gozRenk: '#5a3a20', agiz: 'gulumse', yuzEk: ['yanak'], ust: '#f4f0e8', ustTip: 'uzunkol', ceket: 'yelek', ceketRenk: '#1a6a3a', alt: '#2a2a32', aks: ['kupe'], boy: .95 };
 const kasiyerAd = () => (TASARIMLAR.find(t => t.kod === 'kasiyer') || {}).ad || 'ediskywalker';
 function marketIc(a) { const W = 10, D = 9, zt = dokuKare('#d8d4cc', '#b8b4ac'); zt.repeat.set(5, 4.5); const m = odaKur(W, D, 3.2, '#e8e4d8', new THREE.MeshStandardMaterial({ map: zt, roughness: .6 }), '#f4f2ea'); const { k } = m; m.ad = 'Market';
   // raflar
