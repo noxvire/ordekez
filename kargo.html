@@ -857,7 +857,7 @@ function marketKur() { const r = mulberry(4242); for (const sm of ['eski', 'merk
 function marketAc(a) { const ih = []; for (const id of Object.keys(KISI)) { const st = adimAl(id); if (st && st.ihtiyac && !ST.yuk.some(k => k.hik === id)) ih.push([st.ihtiyac, id]); }
   const sec = ih.map(([ad, id]) => [`⭐ ${ad} — ${HIKMAL[ad] || 20} ₺ (${KISI[id].ad} için)`, () => { const f = HIKMAL[ad] || 20; if (ST.para < f) { toast('Paran yetmiyor!'); return; } ST.para -= f; SES.para(); hikVer(id, { icerik: ad, hedef: adimAl(id).kim || id }); gorevCiz(); hudCiz(); kaydet(); }])
     .concat(MALLAR.map(([ad, f, fn]) => [`${ad} — ${f} ₺`, () => { if (ST.para < f) { toast('Paran yetmiyor!'); return; } ST.para -= f; SES.para(); fn(); hudCiz(); kaydet(); }])).concat([['Hiçbir şey', () => {}]]);
-  konus('Kasiyer Nuri', [{ t: pick(['Hoş geldin! Ne lazım?', 'Buyur, bak bakalım.', 'Gece vardiyası mı? Kolay gelsin. Ne alırsın?']), sec }]); }
+  konus(kasiyerAd(), [{ t: pick(['Hoş geldin! Ne lazım?', 'Buyur, bak bakalım.', 'Gece vardiyası mı? Kolay gelsin. Ne alırsın?']), sec }]); }
 function kisilerHtml() { const ids = Object.keys(KISI), tan = ids.filter(id => hk(id).tanis); let h = tan.length ? '' : '<p>Henüz kimseyle tanışmadın. Hikâye kolileri ⭐ ile işaretli.</p>';
   for (const id of tan) { const K = KISI[id], s = hk(id), [, il, rk] = iliski(s.puan), a = ADRES[yerAdres(id)], st = adimAl(id);
     h += `<div class="pcu" style="display:block"><b>${K.ad}</b>${K.ornek ? ' <small style="opacity:.5">(örnek)</small>' : ''} <span style="float:right;color:${rk}">${kalpYaz(s.puan)} ${il}</span><br><span>${K.kim}</span><br><span>🏠 ${a.sokak} No:${a.no}</span><br><span style="color:#ffd36a">${s.bitti ? (s.sonYazi || 'Hikâye tamamlandı') : st && st.gorev ? '⭐ ' + st.gorev : st ? '⭐ Ona bir koli gelecek' : '… Yakında haber gelir'}</span></div>`; }
@@ -892,7 +892,7 @@ addEventListener('keydown', e => { if (e.code !== 'F9' || !TESTCI || !playing) r
 // kod: hikâye karakterinin id'si (erdi, zeynep, nermin…), 'mudur', 'depocu' ya da serbest (yayalar)
 let TASARIMLAR = [];
 function tasarimUygula(liste) { TASARIMLAR = liste || []; const bul = kod => TASARIMLAR.find(t => t.kod === kod), serbest = [];
-  for (const t of TASARIMLAR) { if (KISI[t.kod]) { KISI[t.kod].gor = t.cfg; if (t.ad) KISI[t.kod].ad = t.ad; } else if (t.kod !== 'mudur' && t.kod !== 'depocu') serbest.push(t); }
+  for (const t of TASARIMLAR) { if (KISI[t.kod]) { KISI[t.kod].gor = t.cfg; if (t.ad) KISI[t.kod].ad = t.ad; } else if (!['mudur', 'depocu', 'kasiyer'].includes(t.kod)) serbest.push(t); }
   if (DEPOCU) DEPOCU.kod = 'depocu';
   for (const n of NPCLER) { const t = bul(n.kod || '-'); if (!t) continue; const d = insan(t.cfg); d.g.position.copy(n.d.g.position); d.g.rotation.copy(n.d.g.rotation); scene.remove(n.d.g); scene.add(d.g); n.d = d; if (t.ad) n.ad = t.ad; isimEtiket(d, n.ad); }
   if (serbest.length) YAYA.forEach((w, i) => { if (i >= serbest.length) return; const t = serbest[i], d = insan(t.cfg); d.g.traverse(o => { o.castShadow = false; }); d.g.visible = w.d.g.visible; d.g.position.copy(w.d.g.position); d.g.rotation.copy(w.d.g.rotation); scene.remove(w.d.g); scene.add(d.g); w.d = d; w.ad = t.ad; isimEtiket(d, t.ad); }); }
@@ -918,6 +918,8 @@ function odaKur(w, d, yuk, duvar, zemin, tavan) { const g = new THREE.Group(), x
   k(w, .1, d, 0, -.05, 0, zemin); k(w, .1, d, 0, yuk + .05, 0, tavan); k(w, yuk, .2, 0, yuk / 2, z0 - .1, duvar); k(w, yuk, .2, 0, yuk / 2, -z0 + .1, duvar); k(.2, yuk, d, x0 - .1, yuk / 2, 0, duvar); k(.2, yuk, d, -x0 + .1, yuk / 2, 0, duvar);
   m.k = k; m.M = M; m.isik = (x, y, z, renk, guc) => { const L = [OX + x, y, OZ + z, 2, renk, guc]; m.lamba.push(L); }; return m; }
 function dokuKare(a, b, n = 8) { const c = document.createElement('canvas'); c.width = c.height = n * 8; const g = c.getContext('2d'); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * 8, j * 8, 8, 8); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const KASIYER_GOR = { ten: '#d8a070', sac: '#2a1a10', sacTip: 'kisa', ust: '#3a8a4a', ustTip: 'tisort', ceket: 'yelek', ceketRenk: '#1a6a3a', sakal: 'biyik', alt: '#2a2a32' };
+const kasiyerAd = () => (TASARIMLAR.find(t => t.kod === 'kasiyer') || {}).ad || 'Kasiyer Nuri';
 function marketIc(a) { const W = 10, D = 9, zt = dokuKare('#d8d4cc', '#b8b4ac'); zt.repeat.set(5, 4.5); const m = odaKur(W, D, 3.2, '#e8e4d8', new THREE.MeshStandardMaterial({ map: zt, roughness: .6 }), '#f4f2ea'); const { k } = m; m.ad = 'Market';
   // raflar
   const R = ['#c83a2a', '#e8a020', '#3a9a4a', '#2a6ac8', '#e86aa8', '#f4f0e8', '#8a5a2a', '#5ad8c8'], r = mulberry(77);
@@ -928,7 +930,7 @@ function marketIc(a) { const W = 10, D = 9, zt = dokuKare('#d8d4cc', '#b8b4ac');
   const tx = 3.2, tz = 1.8; k(1, 1, 3, tx, .5, tz, '#6a4a3a', true); k(1.04, .06, 3.04, tx, 1.02, tz, '#3a3a42'); k(.45, .3, .4, tx - .1, 1.2, tz - .6, '#2a2a32'); const ek = new THREE.Mesh(new THREE.PlaneGeometry(.3, .16), new THREE.MeshBasicMaterial({ color: '#7aff9a', toneMapped: false })); ek.position.set(tx - .33, 1.26, tz - .6); ek.rotation.y = -Math.PI / 2; m.g.add(ek);
   for (let i = 0; i < 5; i++) k(.2, .25, .15, tx + .05, 1.18, tz + .4 + i * .22, R[i]);
   // kasiyer
-  const ks = insan({ ten: '#d8a070', sac: '#2a1a10', sacTip: 'kisa', ust: '#3a8a4a', ustTip: 'tisort', ceket: 'yelek', ceketRenk: '#1a6a3a', sakal: 'biyik', alt: '#2a2a32' }); ks.g.position.set(tx + 1, 0, tz - .3); ks.g.rotation.y = -Math.PI / 2; m.g.add(ks.g); m.kisi.push(ks); isimEtiket(ks, 'Kasiyer Nuri');
+  const kt = TASARIMLAR.find(t => t.kod === 'kasiyer'), ks = insan(kt ? kt.cfg : KASIYER_GOR); ks.g.position.set(tx + 1, 0, tz - .3); ks.g.rotation.y = -Math.PI / 2; m.g.add(ks.g); m.kisi.push(ks); isimEtiket(ks, kasiyerAd());
   m.nesne.push({ x: m.ox + tx - .6, z: m.oz + tz, r: 2.8, yazi: 'Kasiyerle konuş', fn: () => marketAc(a) });
   // tabela + ışıklar
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g2 = c.getContext('2d'); g2.fillStyle = '#1a6a3a'; g2.fillRect(0, 0, 256, 64); g2.fillStyle = '#eaffea'; g2.font = 'bold 30px monospace'; g2.textAlign = 'center'; g2.fillText('HOŞ GELDİNİZ', 128, 42); const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace; const tb = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({ map: tt })); tb.position.set(W / 2 - .02, 2.5, tz); tb.rotation.y = -Math.PI / 2; m.g.add(tb);
