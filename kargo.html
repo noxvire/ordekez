@@ -17,7 +17,17 @@ canvas#oyun{display:block;width:100vw;height:100vh;image-rendering:pixelated;ima
 #dlg .sec{display:flex;flex-direction:column;gap:4px;margin-top:8px}#dlg .sec div{cursor:pointer;padding:2px 6px}#dlg .sec div.on{background:#ffd36a;color:#1a1428}
 #toast{left:50%;top:22%;transform:translateX(-50%);font-size:24px;opacity:0;transition:opacity .4s;text-align:center}
 #para{position:fixed;right:24px;top:210px;z-index:6;font-size:26px;color:#9cff8a;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .4s,transform .8s}
-#menu{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(40,24,70,.55),rgba(8,6,16,.9))}
+#menu{position:fixed;inset:0;z-index:30;display:flex;align-items:stretch;background:linear-gradient(90deg,rgba(8,6,16,.92) 0%,rgba(8,6,16,.72) 32%,rgba(8,6,16,.05) 62%,rgba(8,6,16,0) 100%)}
+.mSol{width:min(500px,92vw);max-height:100vh;overflow-y:auto;padding:6vh 0 0 6vw;display:flex;flex-direction:column;gap:6px;animation:mGel .9s ease-out}
+@keyframes mGel{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.logo{display:flex;align-items:center;gap:16px}.logo .l1{font:700 64px 'Pixelify Sans';line-height:.9;color:#ffd36a;text-shadow:4px 4px 0 #6a2a18,0 0 26px rgba(255,180,80,.35);letter-spacing:2px}.logo .l2{font:700 30px 'Pixelify Sans';letter-spacing:14px;color:#1a1428;background:#ffd36a;padding:0 10px;display:inline-block;margin-top:6px;box-shadow:4px 4px 0 #6a2a18}
+.kutuIk{width:62px;height:56px;background:#c8904a;border:4px solid #1a1428;box-shadow:4px 4px 0 #6a2a18;position:relative;flex:none;animation:kz 3s ease-in-out infinite}.kutuIk:before{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;width:12px;margin-left:-6px;background:#ffd36a}.kutuIk i{position:absolute;left:-4px;right:-4px;top:14px;height:4px;background:#8a5a2a}
+@keyframes kz{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-4px)}}
+.slogan{color:#cfc4ff;font-size:22px;margin:6px 0 18px;letter-spacing:1px}
+.mKayit{border:3px solid #3a3456;background:rgba(20,16,36,.8);padding:8px 12px;margin-bottom:10px;font-size:19px;line-height:1.35}.mKayit b{color:#ffd36a}
+.mb{display:block;width:100%;text-align:left;margin:5px 0;padding:10px 16px;font:600 24px 'Pixelify Sans';letter-spacing:2px;color:#f4ead8;background:rgba(26,20,40,.65);border:3px solid transparent;cursor:pointer;transition:all .12s}.mb:hover,.mb:focus{background:#ffd36a;color:#1a1428;border-color:#1a1428;box-shadow:4px 4px 0 #6a2a18;transform:translateX(8px);outline:none}
+.mPanel{max-height:62vh;overflow-y:auto;border:3px solid #3a3456;background:rgba(20,16,36,.92);padding:12px 16px;font-size:20px}.mPanel p{font-size:18px;line-height:1.3}.mPanel h3{margin:0 0 8px;color:#ffd36a;font:700 24px 'Pixelify Sans'}.mPanel .tus{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}.mPanel kbd{align-self:start;white-space:nowrap;background:#3a3456;color:#ffd36a;padding:0 6px;border-bottom:2px solid #1a1428}
+.mAlt{margin-top:auto;padding:18px 0;opacity:.45;font-size:16px}
 #menu .box{text-align:center}#menu h1{font-size:72px;letter-spacing:4px;color:#ffd36a;text-shadow:5px 5px 0 #6a2a18,0 0 30px rgba(255,180,80,.35);line-height:1}#menu h2{font-size:22px;letter-spacing:8px;color:#cfc4ff;margin:12px 0 30px}
 .btn{display:block;width:320px;margin:10px auto;padding:12px;font:600 24px 'Pixelify Sans';letter-spacing:2px;color:#1a1428;background:#ffd36a;border:3px solid #1a1428;box-shadow:4px 4px 0 #1a1428;cursor:pointer}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #1a1428}.btn.alt{background:#3a3050;color:#f4ead8}
 #menu p{font-size:16px;opacity:.7;margin-top:18px}
@@ -36,9 +46,22 @@ canvas#oyun{display:block;width:100vw;height:100vh;image-rendering:pixelated;ima
 #isaret small{display:block;font-size:15px;color:#f4ead8}
 </style></head><body>
 <canvas id="oyun"></canvas>
-<div id="menu"><div class="box"><h1>ÖRDEKEZ KARGO</h1><h2>KURYE HAYATI</h2>
-  <button class="btn" id="bBasla">▶ BAŞLA</button><button class="btn alt" id="bYeni" style="display:none">YENİ OYUN</button><button class="btn alt" onclick="location.href='./'">← SİTEYE DÖN</button>
-  <p>WASD yürü · Shift koş · Fare bak · E etkileşim · M harita · Esc menü</p></div></div>
+<div id="menu">
+  <div class="mSol">
+    <div class="logo"><div class="kutuIk"><i></i></div><div><div class="l1">ÖRDEKEZ</div><div class="l2">KARGO</div></div></div>
+    <div class="slogan">Gece vardiyası başlıyor.</div>
+    <div id="mKayit" class="mKayit" style="display:none"></div>
+    <div id="mAna">
+      <button class="mb" id="bBasla">▶ YENİ OYUN</button>
+      <button class="mb" id="bYeni" style="display:none">✚ YENİ OYUN</button>
+      <button class="mb" id="bAyar">⚙ AYARLAR</button>
+      <button class="mb" id="bNasil">? NASIL OYNANIR</button>
+      <button class="mb" onclick="location.href='./'">← SİTEYE DÖN</button>
+    </div>
+    <div id="mPanel" class="mPanel" style="display:none"></div>
+    <div class="mAlt">Noxvire &amp; Anatolian · Ördekez</div>
+  </div>
+</div>
 <div id="yukle"><div>Şehir kuruluyor…</div><div class="bar"><div></div></div></div>
 <div class="kut" id="stat"><div class="r">₺ <span id="tPara">0</span><span style="margin-left:auto">SV.<span id="tSv">1</span></span></div><div class="r" style="font-size:16px">ENERJİ<div class="bar"><div id="bEn"></div></div></div></div>
 <div class="kut" id="mini"><canvas id="miniC" width="170" height="170"></canvas></div>
@@ -56,7 +79,7 @@ canvas#oyun{display:block;width:100vw;height:100vh;image-rendering:pixelated;ima
   <div class="ay">Ses <input type="range" id="sVol" min="0" max="1" step="0.05"></div>
   <div class="ay">Görünüm <select id="sPix"><option value="1">Retro piksel</option><option value="0">Net</option></select></div>
   <div class="ay">Grafik <select id="sGfx"><option value="0">Düşük</option><option value="1">Orta</option><option value="2">Yüksek</option></select></div>
-  <button class="btn" id="bDevam" style="width:100%">▶ DEVAM</button><button class="btn alt" id="bCik" style="width:100%">KAYDET VE ÇIK</button></div></div>
+  <button class="btn" id="bDevam" style="width:100%">▶ DEVAM</button><button class="btn alt" id="bCik" style="width:100%">KAYDET · ANA MENÜ</button></div></div>
 <script type="module">
 import * as THREE from './three-uzay.js';
 import { insan, karakterleriGetir } from './insan.js?v=5';
@@ -494,7 +517,7 @@ let lmx = 0, lmy = 0; addEventListener('mousemove', e => { if (!locked || perfor
 addEventListener('keydown', e => { if (!playing) return; if (DLG.acik) { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); dlgIlerle(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') dlgSec(-1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') dlgSec(1); return; } if (PCACIK) { if (e.code === 'Escape' || e.code === 'KeyE') pcKapa(); return; } if (e.code === 'KeyM') { HARITA ? haritaKapa() : haritaAc(); return; } if (HARITA) { if (e.code === 'Escape') haritaKapa(); return; } keys[e.code] = true; if (e.code === 'KeyE') etkiles(); if (e.code === 'KeyQ') koliBirak(); if (e.code === 'KeyL' && P.bis && ST.yk.far) { FARACIK = !FARACIK; SES.cik(); } if (e.code === 'Space' && P.on && !P.bis) { P.vy = 5.2; P.on = false; } });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('mousedown', e => { if (e.button === 0 && DLG.acik && !e.target.closest('.sec div')) { e.preventDefault(); dlgIlerle(); } });
-$('bDevam').onclick = () => { $('pause').style.display = 'none'; kilit(); }; $('bCik').onclick = () => { kaydet(); location.href = './'; };
+$('bDevam').onclick = () => { $('pause').style.display = 'none'; kilit(); }; $('bCik').onclick = () => anaMenuyeDon();
 for (const [id, k] of [['sSens', 'sens'], ['sVol', 'vol']]) { $(id).value = SET[k]; $(id).oninput = () => { SET[k] = +$(id).value; setKaydet(); }; }
 $('sPix').value = SET.pix; $('sPix').onchange = () => { SET.pix = +$('sPix').value; setKaydet(); boyut(); }; $('sGfx').value = SET.gfx; $('sGfx').onchange = () => { SET.gfx = +$('sGfx').value; setKaydet(); boyut(); };
 
@@ -1042,7 +1065,7 @@ setInterval(kaydet, 10000); addEventListener('beforeunload', kaydet);
 const clock = new THREE.Clock(); let kucukT = 0, kucukT2 = 0, isikT = 0, golgeN = 0;
 function dongu() { requestAnimationFrame(dongu); const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   if (playing && !DUR && !DLG.acik && !PCACIK) { if (!HARITA) hareket(dt); }
-  if (playing) kamera(); dlgCiz(dt);
+  if (playing) kamera(); else if (YOLLAR.length && $('menu').style.display !== 'none') menuKam(dt); dlgCiz(dt);
   if (BIS.g) { if (!P.bis) { BIS.g.position.set(BIS.x, H(BIS.x, BIS.z), BIS.z); BIS.g.rotation.y = BIS.yaw; } BIS.g.userData.on.rotation.x = BIS.g.userData.ar.rotation.x = BIS.pedal * 3; }
   // lambalar: en yakın NL tanesine gerçek ışık
   const cx = camera.position.x, cz = camera.position.z; isikT -= dt; if (isikT <= 0) { isikT = .2; const srt = []; for (const l of LAMBA) { const d = Math.abs(l[0] - cx) + Math.abs(l[2] - cz); if (d < 90) srt.push([Math.hypot(l[0] - cx, l[2] - cz), l]); } srt.sort((a, b) => a[0] - b[0]); PL.forEach((l, i) => { const s = srt[i]; if (s && s[0] < 70) { const q = s[1]; l.position.set(q[0], q[1], q[2]); l.intensity = (q[5] ?? (q[3] === undefined ? 26 : q[3] === 1 ? 20 : 6)) * (1 - sst(45, 70, s[0])); l.color.set(q[4] || (q[3] ? '#8ab8ff' : '#ffc070')); } else l.intensity = 0; }); }
@@ -1061,17 +1084,34 @@ async function basla(yeni) { audio(); if (yeni) { try { localStorage.removeItem(
   $('menu').style.display = 'none';
   if (SAVE) { Object.assign(ST, SAVE.st); P.x = SAVE.p.x; P.z = SAVE.p.z; P.yaw = SAVE.p.yaw; if (SAVE.bis) { BIS.x = SAVE.bis.x; BIS.z = SAVE.bis.z; BIS.yaw = SAVE.bis.yaw; } ST.yuk = (ST.yuk || []).filter(k => ADRES[k.ai]); ST.yk = ST.yk || {}; const sik = (x, z) => { const [a, b] = carp(x, z, .5, .2); return Math.hypot(a, b) > .05 || Math.abs(x) > 446 || z < -326 || z > KIYI - 2; }; if (sik(P.x, P.z)) { P.x = 46; P.z = -208.6; P.yaw = 0; } if (sik(BIS.x, BIS.z)) { BIS.x = 40; BIS.z = -205.3; BIS.yaw = Math.PI; } if (!ST.olay) { ST.olay = olaySec(ST.gun); ST.hedef = gunHedef(ST.gun); } if (SAVE.v < 3) { ST.toplam = ST.teslim || 0; ST.teslim = 0; ST.kazanc = 0; ST.bahsis = 0; ST.kirik = 0; ST.hedef = 5; } ELKOLI(); } else { P.yaw = Math.PI * .15; ST.olay = olaySec(1); }
   havaUygula(); bisRenk(ST.renk || '#c8382a'); isaretKur();
-  P.y = H(P.x, P.z); playing = true; ['stat', 'mini', 'yer'].forEach(i => $(i).style.display = 'block'); $('cross').style.display = 'block'; hudCiz(); gorevCiz(); kilit(); setTimeout(() => { if (!locked) $('tik').style.display = 'block'; }, 400);
+  P.y = H(P.x, P.z); playing = true; OYUNDA = true; ['stat', 'mini', 'yer'].forEach(i => $(i).style.display = 'block'); $('cross').style.display = 'block'; hudCiz(); gorevCiz(); kilit(); setTimeout(() => { if (!locked) $('tik').style.display = 'block'; }, 400);
   if (!SAVE) setTimeout(() => toast('Ördekez Kargo · İlk gün', 3000), 600); }
-$('bBasla').onclick = () => basla(false); $('bYeni').onclick = () => { if (confirm('Kayıt silinsin mi?')) basla(true); };
-if (SAVE) { $('bBasla').textContent = '▶ DEVAM ET'; $('bYeni').style.display = 'block'; }
+/* ============ ANA MENÜ ============ */
+let OYUNDA = false, MENUK = 0;
+function menuKayitCiz() { const k = OYUNDA ? { st: ST } : SAVE, e = $('mKayit'); if (!k || !k.st) { e.style.display = 'none'; $('bBasla').textContent = '▶ YENİ OYUN'; $('bYeni').style.display = 'none'; return; }
+  const st = k.st; e.style.display = 'block'; e.innerHTML = `<b>Odin</b> · Gün ${st.gun || 1} · ${GUNLER[(st.gun || 1) % 7]}<br>₺ ${st.para || 0} · Seviye ${st.sv || 1} · ${st.toplam || 0} teslimat`; $('bBasla').textContent = '▶ DEVAM ET'; $('bYeni').style.display = 'block'; }
+function menuPanel(html) { const p = $('mPanel'); if (!html) { p.style.display = 'none'; $('mAna').style.display = 'block'; return; } $('mAna').style.display = 'none'; p.style.display = 'block'; p.innerHTML = html + '<button class="mb" data-geri style="margin-top:12px">← GERİ</button>'; p.querySelector('[data-geri]').onclick = () => menuPanel(null); }
+function menuAc() { $('menu').style.display = 'flex'; menuPanel(null); menuKayitCiz(); }
+function anaMenuyeDon() { kaydet(); playing = false; OYUNDA = true; DUR = false; $('pause').style.display = 'none'; ['stat', 'mini', 'yer', 'cross', 'gorevK', 'hint', 'isaret', 'isaret2', 'tik'].forEach(i => { const e = $(i); if (e) e.style.display = 'none'; }); if (DLG.acik) dlgKapa(); try { document.exitPointerLock(); } catch (e) {} kapiMuzikDur(); menuAc(); }
+function devamEt() { if (!OYUNDA) { basla(false); return; } $('menu').style.display = 'none'; playing = true; ['stat', 'mini', 'yer'].forEach(i => $(i).style.display = 'block'); $('cross').style.display = 'block'; hudCiz(); gorevCiz(); kilit(); setTimeout(() => { if (!locked) $('tik').style.display = 'block'; }, 400); }
+$('bBasla').onclick = () => { audio(); devamEt(); };
+$('bYeni').onclick = () => menuPanel('<h3>Yeni oyun</h3><p style="margin:0 0 6px">Kayıtlı oyunun silinecek: gün, para, yükseltmeler ve hikâyelerdeki bütün kararların. Emin misin?</p><button class="mb" id="mSil">✚ EVET, YENİDEN BAŞLA</button>');
+document.addEventListener('click', e => { if (e.target && e.target.id === 'mSil') { audio(); if (OYUNDA) { try { localStorage.removeItem('kg_save'); localStorage.setItem('kg_yeni', '1'); } catch (er) {} location.reload(); } else basla(true); } });
+$('bAyar').onclick = () => { menuPanel(`<h3>Ayarlar</h3><div class="ay">Fare <input type="range" id="mSens" min="0.3" max="2.5" step="0.05" value="${SET.sens}"></div><div class="ay">Ses <input type="range" id="mVol" min="0" max="1" step="0.05" value="${SET.vol}"></div><div class="ay">Görünüm <select id="mPix"><option value="1">Retro piksel</option><option value="0">Net</option></select></div><div class="ay">Grafik <select id="mGfx"><option value="0">Düşük</option><option value="1">Orta</option><option value="2">Yüksek</option></select></div>`);
+  $('mPix').value = SET.pix; $('mGfx').value = SET.gfx; const bag = (m, o, ev) => { $(m).addEventListener(ev, () => { $(o).value = $(m).value; $(o).dispatchEvent(new Event(ev)); }); }; bag('mSens', 'sSens', 'input'); bag('mVol', 'sVol', 'input'); bag('mPix', 'sPix', 'change'); bag('mGfx', 'sGfx', 'change'); };
+$('bNasil').onclick = () => menuPanel(`<h3>Nasıl oynanır</h3><p style="margin:0 0 8px">Sen Odin'sin, Ördekez Kargo'nun gece kuryesi. Depodaki banttan koliyi al, etiketteki adrese götür, kapıya teslim et. Günlük hedefi tamamlayınca tezgâhtaki bilgisayardan günü bitir. Bazı kapılarda seni hikâyeler bekliyor.</p>
+  <div class="tus"><kbd>WASD</kbd><span>Yürü / sür</span><kbd>Shift</kbd><span>Koş</span><kbd>Fare</kbd><span>Etrafa bak</span><kbd>E</kbd><span>Al, teslim et, konuş, bisiklete bin/in</span><kbd>Sol tık</kbd><span>Konuşmayı geç</span><kbd>Q</kbd><span>Elindeki koliyi bırak</span><kbd>S / Boşluk</kbd><span>Fren</span><kbd>M</kbd><span>Harita (tıkla: işaret koy)</span><kbd>Esc</kbd><span>Duraklat</span></div>`);
+menuKayitCiz();
+// menü arka planı: şehrin üstünde yavaş kamera turu
+function menuKam(dt) { const y = YOLLAR.find(q => q.ad === 'Cumhuriyet Bulvarı') || YOLLAR[0]; MENUK = (MENUK + dt * 4.2) % (y.L - 40); const p = yolNokta(y, MENUK + 10), q = yolNokta(y, Math.min(y.L - 1, MENUK + 38)), t = performance.now() / 1000;
+  camera.position.set(p.x - p.tz * 3 + Math.sin(t * .2) * 2, H(p.x, p.z) + 7 + Math.sin(t * .13) * 1.5, p.z + p.tx * 3); camera.lookAt(q.x, H(q.x, q.z) + 2.5, q.z); if (YZ.fov && camera.fov !== YZ.fov) { camera.fov = YZ.fov; camera.updateProjectionMatrix(); } }
 // yükleme
 (async () => { $('yukle').style.display = 'flex'; await new Promise(r => setTimeout(r, 30)); let n = 0; const bar = $('yukle').querySelector('.bar div'); sehirKur(() => { n++; bar.style.width = Math.min(95, n / 42 * 100) + '%'; });
   BIS.g = bisModel(); scene.add(BIS.g); yayaKur(); marketKur(); kapiLambaKur(); karakterleriGetir().then(tasarimUygula).catch(() => {});
   const md = npc('Müdür', 50, -211.4, 0, { ust: '#e8e0d0', yelek: '#e8a020', alt: '#2a2a3a', sac: '#3a3a3a', biyik: true }, []); md.mudur = true; md.kod = 'mudur';
   DEPOCU = npc('Depocu', 43.5, -219, -Math.PI / 2, { ust: '#3a3a3a', yelek: '#e8a020', alt: '#3a4a6a', sac: '#1a1008', sapka: '#c83a2a' }, [['Bant sabahtan beri durmadı. Kim bu kadar alışveriş yapıyor?'], ['Kırılacak kolileri yavaş taşı. Geçen hafta bir akvaryum…'], ['Arka kapıya kamyon yanaşıyor, koliler oradan geliyor.']]);
   bar.style.width = '100%'; miniHazirla(); try { renderer.compile(scene, camera); } catch (e) {}
-  camera.position.set(40, H(40, -212) + 1.65, -212); camera.rotation.set(-.05, 0, 0, 'YXZ'); P.y = H(P.x, P.z); $('yukle').style.display = 'none'; dongu(); })();
+  camera.position.set(40, H(40, -212) + 1.65, -212); camera.rotation.set(-.05, 0, 0, 'YXZ'); P.y = H(P.x, P.z); $('yukle').style.display = 'none'; dongu(); if (localStorage.getItem('kg_yeni')) { localStorage.removeItem('kg_yeni'); basla(true); } })();
 if (TESTCI) { $('testIp').style.display = 'block'; $('testIp').onclick = () => { $('test').style.display = 'block'; testCiz(); }; }
 window.__K = { iceGir, disariCik, get ICERDE() { return ICERDE; }, get KMZ() { return KMZ; }, tasarimUygula, get TASARIMLAR() { return TASARIMLAR; }, OZELYER, carp, get KAPI() { return KAPI; }, HV, haritaCiz, isaretKur, KAPIISIK, testIs, MARKETLER, marketAc, KISI, hk, adimAl, HIKKAPI, HNESNE, hikGuncelle, yerAdres, koliUret, YERKOLI, YAYA, olay, xpVer, acilGuncelle, YOLLAR, yolSorgu, ARABALAR, pcAc, gunBitir, haritaAc, YUKS, KOLI, ADRES, koliAl, teslim, P, ST, BIS, NPCLER, H, LAMBA, camera, basla, etkiles, get HEDEF() { return HEDEF; }, konus, dlgIlerle, DLG, kamera };
 </script>
