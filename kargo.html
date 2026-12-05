@@ -918,8 +918,8 @@ function odaKur(w, d, yuk, duvar, zemin, tavan) { const g = new THREE.Group(), x
   k(w, .1, d, 0, -.05, 0, zemin); k(w, .1, d, 0, yuk + .05, 0, tavan); k(w, yuk, .2, 0, yuk / 2, z0 - .1, duvar); k(w, yuk, .2, 0, yuk / 2, -z0 + .1, duvar); k(.2, yuk, d, x0 - .1, yuk / 2, 0, duvar); k(.2, yuk, d, -x0 + .1, yuk / 2, 0, duvar);
   m.k = k; m.M = M; m.isik = (x, y, z, renk, guc) => { const L = [OX + x, y, OZ + z, 2, renk, guc]; m.lamba.push(L); }; return m; }
 function dokuKare(a, b, n = 8) { const c = document.createElement('canvas'); c.width = c.height = n * 8; const g = c.getContext('2d'); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * 8, j * 8, 8, 8); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
-const KASIYER_GOR = { ten: '#d8a070', sac: '#2a1a10', sacTip: 'kisa', ust: '#3a8a4a', ustTip: 'tisort', ceket: 'yelek', ceketRenk: '#1a6a3a', sakal: 'biyik', alt: '#2a2a32' };
-const kasiyerAd = () => (TASARIMLAR.find(t => t.kod === 'kasiyer') || {}).ad || 'Kasiyer Nuri';
+const KASIYER_GOR = { ten: '#f0c8a0', sac: '#3a2216', sacTip: 'atkuyrugu', goz: 'kirpik', gozRenk: '#3a2a1a', agiz: 'gulumse', yuzEk: ['yanak'], ust: '#f4f0e8', ustTip: 'uzunkol', ceket: 'yelek', ceketRenk: '#1a6a3a', alt: '#2a2a32', aks: ['kupe'], boy: .95 };
+const kasiyerAd = () => (TASARIMLAR.find(t => t.kod === 'kasiyer') || {}).ad || 'ediskywalker';
 function marketIc(a) { const W = 10, D = 9, zt = dokuKare('#d8d4cc', '#b8b4ac'); zt.repeat.set(5, 4.5); const m = odaKur(W, D, 3.2, '#e8e4d8', new THREE.MeshStandardMaterial({ map: zt, roughness: .6 }), '#f4f2ea'); const { k } = m; m.ad = 'Market';
   // raflar
   const R = ['#c83a2a', '#e8a020', '#3a9a4a', '#2a6ac8', '#e86aa8', '#f4f0e8', '#8a5a2a', '#5ad8c8'], r = mulberry(77);
